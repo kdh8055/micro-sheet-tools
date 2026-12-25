@@ -1279,9 +1279,8 @@
       const measureMode = $("measureNums").value;
       const lyricsOn = $("lyricsLine").checked;
 
-      const hasHeaderText = header.show && (header.title || header.sub);
       const extraTopAnnot = (chordOn ? 5.6 : 0) + (measureMode !== "none" ? 2.8 : 0);
-      const headerSlot = hasHeaderText ? (18.0 + extraTopAnnot) : (3.0 + extraTopAnnot);
+      const headerSlot = 18.0 + extraTopAnnot;
       const top = baseTop + headerSlot;
       const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 8 : 0);
 
@@ -1357,7 +1356,8 @@
       const parts = [];
       if (header.show) {
         if (header.title) {
-          parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${(baseTop + 2.0).toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
+          const titleY = Math.max(5.5, baseTop - 2.5);
+          parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${titleY.toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
         }
         if (header.sub) {
           // Bolder subtitle on both First Page & Other Pages

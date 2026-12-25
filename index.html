@@ -13,10 +13,10 @@
       --text: #eef2ff;
       --muted: #9aa7cc;
       --accent: #6366f1;
-      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-soft: rgba(99, 102, 241, 0.2);
       --accent-2: #8b5cf6;
-      --gumroad: #a78bfa;
-      --sidebar-w: 404px;
+      --gumroad: #c084fc;
+      --sidebar-w: 410px;
     }
 
     * { box-sizing: border-box; }
@@ -51,31 +51,31 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 14px 9px;
+      padding: 9px 12px 7px;
       border-bottom: 1px solid var(--line);
       flex-shrink: 0;
     }
 
     .sidebar-head h1 {
       margin: 0;
-      font-size: 15.5px;
-      line-height: 1.25;
+      font-size: 14.5px;
+      line-height: 1.2;
       letter-spacing: -0.01em;
     }
 
     .sidebar-head p {
-      margin: 3px 0 0;
-      font-size: 11px;
+      margin: 2px 0 0;
+      font-size: 10.5px;
       color: var(--muted);
     }
 
     .sidebar-body {
       flex: 1 1 auto;
       min-height: 0;
-      padding: 9px 14px;
+      padding: 7px 12px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       overflow-y: auto;
       scrollbar-width: thin;
     }
@@ -83,34 +83,34 @@
     .card {
       background: var(--panel-2);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 9px;
+      padding: 6px 9px;
     }
 
     .card-title {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--muted);
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 
     button, select, input[type="text"], input[type="number"], input[type="color"] {
       width: 100%;
-      border-radius: 7px;
+      border-radius: 6px;
       border: 1px solid var(--line);
       background: #0f1320;
       color: var(--text);
-      font-size: 11.5px;
-      padding: 5px 7px;
+      font-size: 11px;
+      padding: 4px 6px;
     }
 
     button {
@@ -119,14 +119,14 @@
       transition: all 0.12s ease;
     }
 
-    /* 본 버튼(카테고리): 하단 라인 탭 스타일 */
+    /* 카테고리 본 버튼: 하단 라인 탭 */
     .cat-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 2px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 7px;
-      padding-bottom: 4px;
+      margin-bottom: 5px;
+      padding-bottom: 3px;
     }
 
     .cat-tab {
@@ -134,60 +134,58 @@
       border: 0;
       border-bottom: 2px solid transparent;
       border-radius: 0;
-      padding: 5px 2px 6px;
-      font-size: 10.5px;
+      padding: 4px 1px 5px;
+      font-size: 10px;
       color: var(--muted);
     }
 
     .cat-tab.active {
       color: #c7d2fe;
       border-bottom-color: var(--accent);
-      background: transparent;
     }
 
-    /* 서브 버튼(프리셋): 칩 스타일 */
+    /* 서브 프리셋 버튼: 칩 */
     .preset-chip {
       background: #121728;
       border: 1px solid var(--line);
       color: var(--text);
-      padding: 5px 6px;
-      font-size: 11px;
+      padding: 4px 5px;
+      font-size: 10.5px;
     }
 
     .preset-chip.active {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: #e0e7ff;
-      box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35);
     }
 
     .btn-ghost {
       width: auto;
-      padding: 4px 9px;
-      font-size: 11px;
+      padding: 3px 8px;
+      font-size: 10.5px;
       background: transparent;
     }
 
     label.field {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      font-size: 10.5px;
+      gap: 2px;
+      font-size: 9.8px;
       color: var(--muted);
     }
 
     .check-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 4px 8px;
-      margin-bottom: 6px;
+      gap: 3px 8px;
+      margin-bottom: 5px;
     }
 
     .check {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
+      gap: 4px;
+      font-size: 10.5px;
       color: var(--text);
       cursor: pointer;
       user-select: none;
@@ -198,9 +196,9 @@
     .range-row {
       display: flex;
       justify-content: space-between;
-      font-size: 10.5px;
+      font-size: 9.8px;
       color: var(--muted);
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     input[type="range"] {
@@ -210,27 +208,28 @@
       background: transparent;
       accent-color: var(--accent);
       cursor: pointer;
+      height: 14px;
     }
 
     .color-bar {
       display: grid;
-      grid-template-columns: 44px repeat(4, 1fr);
-      gap: 5px;
+      grid-template-columns: 38px repeat(4, 1fr);
+      gap: 4px;
       align-items: center;
     }
 
     .color-bar input[type="color"] {
-      height: 26px;
+      height: 24px;
       padding: 1px;
       cursor: pointer;
     }
 
     .swatch-btn {
-      height: 26px;
+      height: 24px;
       padding: 0;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 10px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 9.5px;
     }
 
     .swatch-btn.active {
@@ -238,39 +237,40 @@
       outline-offset: 1px;
     }
 
-    .override-box {
-      margin-top: 6px;
-      padding-top: 6px;
+    .custom-box {
+      margin-top: 4px;
+      padding-top: 4px;
       border-top: 1px dashed var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-foot {
+      flex-shrink: 0;
+      padding: 7px 12px 9px;
+      border-top: 1px solid var(--line);
+      background: var(--panel);
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
 
-    .sidebar-foot {
-      flex-shrink: 0;
-      padding: 8px 14px 11px;
-      border-top: 1px solid var(--line);
-      background: var(--panel);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
       color: #ffffff;
-      border: 0;
-      padding: 8px 10px;
-      font-size: 12px;
+      border: 1px solid #818cf8;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
     }
 
     .btn-print {
-      background: #241e42;
-      color: #ddd6fe;
-      border-color: #6d28d9;
-      padding: 7px 10px;
-      font-size: 12px;
+      background: #2e1d5c;
+      color: #f3e8ff;
+      border: 1px solid #a855f7;
+      padding: 6px 10px;
+      font-size: 11.5px;
     }
 
     .gumroad-bar {
@@ -278,22 +278,23 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: #19152b;
-      border: 1px solid #3c2f6b;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: linear-gradient(90deg, #1f1738, #2b1a4d);
+      border: 1px solid #7e22ce;
       font-size: 10.5px;
-      color: #e9d5ff;
+      color: #f3e8ff;
     }
 
     .gumroad-bar a {
       background: var(--gumroad);
-      color: #160c2b;
+      color: #160929;
       text-decoration: none;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
       white-space: nowrap;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
     }
 
     .workspace {
@@ -310,7 +311,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-bottom: 1px solid var(--line);
       background: #0f1320;
       flex-shrink: 0;
@@ -325,7 +326,7 @@
     }
 
     .meta {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -333,7 +334,7 @@
     }
 
     .badge {
-      font-size: 10.5px;
+      font-size: 10px;
       padding: 2px 7px;
       border-radius: 999px;
       border: 1px solid var(--line);
@@ -345,11 +346,11 @@
     .zoom-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
-    .zoom-controls button { width: auto; padding: 4px 10px; font-size: 11.5px; }
+    .zoom-controls button { width: auto; padding: 3px 9px; font-size: 11px; }
     .zoom-controls button.active {
       background: var(--accent);
       border-color: var(--accent);
@@ -362,7 +363,7 @@
       min-height: 0;
       overflow-y: auto;
       overflow-x: auto;
-      padding: 20px;
+      padding: 18px;
       display: block;
     }
 
@@ -376,7 +377,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
     }
 
     .sheet-frame {
@@ -441,28 +442,31 @@
       <div class="sidebar-head">
         <div>
           <h1>Blank Sheet Music &amp; TAB Generator</h1>
-          <p>Exact-pt SVG/PDF · Per-page override · 2-up half-fold</p>
+          <p>Exact-pt SVG/PDF · 2-up half-fold · 4K fit</p>
         </div>
         <button id="resetBtn" class="btn-ghost" type="button">Reset</button>
       </div>
 
       <div class="sidebar-body">
+        <!-- 1. Staves -->
         <div class="card">
           <div class="card-title">Type of Staves</div>
           <div id="catTabs" class="cat-tabs"></div>
           <div id="presetButtons" class="grid-3"></div>
         </div>
 
+        <!-- 2. Notation (확장 옵션 모두 한 화면 2행 압축) -->
         <div class="card">
           <div class="card-title">Notation (Default)</div>
-          <div class="grid-3">
+          <div class="grid-4" style="margin-bottom:4px;">
             <label class="field">Clef
               <select id="clef">
                 <option value="treble" selected>Treble (G)</option>
                 <option value="bass">Bass (F)</option>
                 <option value="alto">Alto (C)</option>
-                <option value="mezzo">Mezzo-soprano</option>
-                <option value="perc">Percussion</option>
+                <option value="mezzo">Mezzo</option>
+                <option value="perc">Perc</option>
+                <option value="none">None</option>
               </select>
             </label>
             <label class="field">Time Sig
@@ -470,29 +474,102 @@
                 <option value="">None</option>
                 <option value="4/4" selected>4/4</option>
                 <option value="3/4">3/4</option>
+                <option value="2/4">2/4</option>
+                <option value="2/2">2/2</option>
                 <option value="3/8">3/8</option>
                 <option value="6/8">6/8</option>
-                <option value="2/4">2/4</option>
+                <option value="5/4">5/4</option>
+                <option value="7/8">7/8</option>
+                <option value="12/8">12/8</option>
               </select>
             </label>
             <label class="field">Bars/Sys
               <select id="barsPerSys">
                 <option value="0">None</option>
+                <option value="2">2</option>
                 <option value="4" selected>4</option>
                 <option value="5">5</option>
                 <option value="6">6</option>
                 <option value="8">8</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+              </select>
+            </label>
+            <label class="field">Key Sig
+              <select id="keySig">
+                <option value="0" selected>C / Am</option>
+                <option value="1">1♯ (G)</option>
+                <option value="2">2♯ (D)</option>
+                <option value="3">3♯ (A)</option>
+                <option value="4">4♯ (E)</option>
+                <option value="-1">1♭ (F)</option>
+                <option value="-2">2♭ (B♭)</option>
+                <option value="-3">3♭ (E♭)</option>
+                <option value="-4">4♭ (A♭)</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label class="field">Clef Repeat
+              <select id="clefRepeat">
+                <option value="all" selected>All systems</option>
+                <option value="first">First system only</option>
+              </select>
+            </label>
+            <label class="field">Measure Numbers
+              <select id="measureNums">
+                <option value="none" selected>Hidden</option>
+                <option value="system">Start of system</option>
+                <option value="all">Every bar</option>
               </select>
             </label>
           </div>
         </div>
 
+        <!-- 3. Title / Composer (독립 카드) -->
+        <div class="card">
+          <div class="card-title">
+            <span>Title &amp; Composer</span>
+            <select id="titleScope" style="width:auto; padding:1px 5px; font-size:9.8px;">
+              <option value="first" selected>Page 1 only</option>
+              <option value="all">All pages</option>
+              <option value="none">Hide all</option>
+            </select>
+          </div>
+          <div class="grid-2" style="margin-bottom:4px;">
+            <input id="titleInput" type="text" value="TITLE HERE" placeholder="Song title" />
+            <input id="composerInput" type="text" value="Composer / Subtitle" placeholder="Composer / subtitle" />
+          </div>
+          <div class="custom-box">
+            <div class="grid-2" style="align-items:center;">
+              <label class="check">
+                <input id="pageOverrideToggle" type="checkbox" />
+                <span>Custom Page <strong id="overridePageNum">1</strong></span>
+              </label>
+              <button id="clearOverrideBtn" class="btn-ghost" type="button" style="width:100%;">Reset This Page</button>
+            </div>
+            <div class="grid-2">
+              <input id="pageTitleInput" type="text" placeholder="This page title" />
+              <select id="pageClefInput">
+                <option value="">Default clef</option>
+                <option value="treble">Treble (G)</option>
+                <option value="bass">Bass (F)</option>
+                <option value="alto">Alto (C)</option>
+                <option value="mezzo">Mezzo</option>
+                <option value="perc">Perc</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Page & Layout -->
         <div class="card">
           <div class="card-title">
             <span>Page &amp; Layout</span>
-            <span id="overrideCount" style="color:#a5b4fc; text-transform:none;">0 custom pages</span>
+            <span id="overrideCount" style="color:#a5b4fc; text-transform:none;">0 custom</span>
           </div>
-          <div class="grid-3" style="margin-bottom: 6px;">
+          <div class="grid-3" style="margin-bottom:4px;">
             <label class="field">Paper
               <select id="paperSize">
                 <option value="A4" selected>A4</option>
@@ -506,55 +583,31 @@
                 <option value="landscape" selected>Landscape</option>
               </select>
             </label>
-            <label class="field">Pages
+            <label class="field">Sheets
               <input id="pages" type="number" min="1" max="20" value="1" />
             </label>
           </div>
           <div class="check-row">
             <label class="check"><input id="twoUp" type="checkbox" checked /> 2-Up Half-Fold</label>
             <label class="check"><input id="foldLine" type="checkbox" checked /> Center Fold Line</label>
-            <label class="check"><input id="showMeta" type="checkbox" checked /> Title/Composer</label>
             <label class="check"><input id="pageNums" type="checkbox" checked /> Page Numbers</label>
-          </div>
-          <div class="grid-2" style="margin-bottom: 5px;">
-            <input id="titleInput" type="text" placeholder="Sample: Etude No. 1 (blank on print)" />
-            <input id="composerInput" type="text" placeholder="Sample: K. Composer" />
+            <label class="check"><input id="chordStrip" type="checkbox" /> Chord Strip</label>
           </div>
           <div class="range-row"><span>Center Gutter (2-Up)</span><span id="gutterVal">12 mm</span></div>
           <input id="gutter" type="range" min="4" max="28" value="12" />
-
-          <div class="override-box">
-            <div class="grid-2" style="align-items:center;">
-              <label class="check">
-                <input id="pageOverrideToggle" type="checkbox" />
-                <span>Override Page <strong id="overridePageNum">1</strong></span>
-              </label>
-              <button id="clearOverrideBtn" class="btn-ghost" type="button" style="width:100%;">Clear Page Override</button>
-            </div>
-            <div class="grid-2">
-              <input id="pageTitleInput" type="text" placeholder="This page title (optional)" />
-              <select id="pageClefInput">
-                <option value="">Use default clef</option>
-                <option value="treble">Treble (G)</option>
-                <option value="bass">Bass (F)</option>
-                <option value="alto">Alto (C)</option>
-                <option value="mezzo">Mezzo-soprano</option>
-                <option value="perc">Percussion</option>
-              </select>
-            </div>
-          </div>
         </div>
 
+        <!-- 5. Fine Tuning -->
         <div class="card">
           <div class="card-title">Fine Tuning</div>
           <div class="check-row">
-            <label class="check"><input id="chordStrip" type="checkbox" /> Chord Box Strip</label>
             <label class="check"><input id="lyricsLine" type="checkbox" /> Lyrics Guide</label>
             <label class="check"><input id="braces" type="checkbox" checked /> Braces/Brackets</label>
             <label class="check"><input id="connectLine" type="checkbox" checked /> Left Connect Line</label>
+            <label class="check"><input id="showTimeSig" type="checkbox" checked /> Show Time Sig</label>
           </div>
 
-          <div class="grid-2" style="gap: 8px; margin-bottom: 6px;">
+          <div class="grid-2" style="gap:7px; margin-bottom:4px;">
             <div>
               <div class="range-row"><span>Staff Height</span><span id="staffHVal">7 mm</span></div>
               <input id="staffHeight" type="range" min="5" max="14" value="7" />
@@ -565,7 +618,7 @@
             </div>
           </div>
 
-          <div class="grid-3" style="gap: 6px; margin-bottom: 6px;">
+          <div class="grid-3" style="gap:5px; margin-bottom:5px;">
             <div>
               <div class="range-row"><span>L/R</span><span id="lrVal">14</span></div>
               <input id="marginLR" type="range" min="8" max="30" value="14" />
@@ -580,10 +633,10 @@
             </div>
           </div>
 
-          <div class="grid-2" style="gap: 6px; margin-bottom: 6px;">
+          <div class="grid-2" style="gap:5px;">
             <select id="lineWeight">
-              <option value="0.45">Thin (0.45 pt)</option>
-              <option value="0.6" selected>Normal (0.6 pt)</option>
+              <option value="0.45" selected>Thin (0.45 pt)</option>
+              <option value="0.6">Normal (0.6 pt)</option>
               <option value="0.9">Bold (0.9 pt)</option>
             </select>
             <div class="color-bar">
@@ -598,13 +651,13 @@
       </div>
 
       <div class="sidebar-foot">
-        <button id="dlSvgBtn" class="btn-primary" type="button">Download SVG (Current Page)</button>
+        <button id="dlSvgBtn" class="btn-primary" type="button">Download SVG (Current Sheet)</button>
         <div class="grid-2">
-          <button id="dlPdfBtn" class="btn-ghost" style="width:100%; padding:7px;" type="button">Vector PDF</button>
+          <button id="dlPdfBtn" class="btn-ghost" style="width:100%; padding:6px; border-color:#4c567a;" type="button">Vector PDF</button>
           <button id="printBtn" class="btn-print" type="button">Print Now</button>
         </div>
         <div class="gumroad-bar">
-          <span>30+ AI/SVG Pack</span>
+          <span>30+ Ready AI/SVG Pack</span>
           <a href="https://gumroad.com" target="_blank" rel="noopener">Get Pack ($4.99)</a>
         </div>
       </div>
@@ -621,7 +674,7 @@
           <button id="zoom100" type="button">100%</button>
           <button id="zoom125" type="button">125%</button>
           <button id="prevPage" type="button">&larr;</button>
-          <span id="pageLabel" style="font-size:11.5px; color:var(--muted); min-width:56px; text-align:center;">1 / 1</span>
+          <span id="pageLabel" style="font-size:11px; color:var(--muted); min-width:86px; text-align:center;">Sheet 1 · p.1–2</span>
           <button id="nextPage" type="button">&rarr;</button>
         </div>
       </div>
@@ -651,7 +704,7 @@
       cat: "single",
       preset: "1 staff",
       zoomMode: "fit",
-      currentPage: 1,
+      currentSheet: 1,
       pageOverrides: {} // { [pageNum]: { title: string, clef: string } }
     };
 
@@ -682,45 +735,60 @@
     }
 
     function renderClefSvg(clef, x, y, h, color) {
+      if (clef === "none") return "";
       if (clef === "bass") {
         return `<g transform="translate(${x},${y})">
-          <path d="M1.2 ${h*0.32} C1.2 ${h*0.08}, 5.5 ${h*0.06}, 5.8 ${h*0.34} C6.1 ${h*0.62}, 3.1 ${h*0.84}, 0.9 ${h*0.95}" fill="none" stroke="${color}" stroke-width="0.7" stroke-linecap="round"/>
-          <circle cx="7.2" cy="${h*0.24}" r="0.65" fill="${color}"/>
-          <circle cx="7.2" cy="${h*0.48}" r="0.65" fill="${color}"/>
+          <path d="M1.2 ${h*0.32} C1.2 ${h*0.08}, 5.5 ${h*0.06}, 5.8 ${h*0.34} C6.1 ${h*0.62}, 3.1 ${h*0.84}, 0.9 ${h*0.95}" fill="none" stroke="${color}" stroke-width="0.62" stroke-linecap="round"/>
+          <circle cx="7.0" cy="${h*0.24}" r="0.58" fill="${color}"/>
+          <circle cx="7.0" cy="${h*0.48}" r="0.58" fill="${color}"/>
         </g>`;
       }
       if (clef === "alto" || clef === "mezzo") {
         const shift = clef === "mezzo" ? -h * 0.25 : 0;
         return `<g transform="translate(${x},${y + shift})">
-          <line x1="1.1" y1="${h*0.04}" x2="1.1" y2="${h*0.96}" stroke="${color}" stroke-width="0.9"/>
-          <line x1="2.3" y1="${h*0.04}" x2="2.3" y2="${h*0.96}" stroke="${color}" stroke-width="0.45"/>
-          <path d="M2.3 ${h*0.5} C4.8 ${h*0.18}, 6.6 ${h*0.32}, 4.5 ${h*0.5} C6.6 ${h*0.68}, 4.8 ${h*0.82}, 2.3 ${h*0.5}" fill="none" stroke="${color}" stroke-width="0.65"/>
+          <line x1="1.1" y1="${h*0.04}" x2="1.1" y2="${h*0.96}" stroke="${color}" stroke-width="0.8"/>
+          <line x1="2.2" y1="${h*0.04}" x2="2.2" y2="${h*0.96}" stroke="${color}" stroke-width="0.4"/>
+          <path d="M2.2 ${h*0.5} C4.6 ${h*0.18}, 6.3 ${h*0.32}, 4.3 ${h*0.5} C6.3 ${h*0.68}, 4.6 ${h*0.82}, 2.2 ${h*0.5}" fill="none" stroke="${color}" stroke-width="0.58"/>
         </g>`;
       }
       if (clef === "perc") {
         return `<g transform="translate(${x},${y})">
-          <rect x="1.5" y="${h*0.2}" width="1.2" height="${h*0.6}" fill="${color}"/>
-          <rect x="4.3" y="${h*0.2}" width="1.2" height="${h*0.6}" fill="${color}"/>
+          <rect x="1.5" y="${h*0.2}" width="1.1" height="${h*0.6}" fill="${color}"/>
+          <rect x="4.1" y="${h*0.2}" width="1.1" height="${h*0.6}" fill="${color}"/>
         </g>`;
       }
       // Treble (G)
       return `<g transform="translate(${x},${y})">
-        <path d="M3.6 ${h*1.08} C5.6 ${h*0.96}, 5.8 ${h*0.55}, 3.4 ${h*0.22} C2.1 ${h*0.04}, 3.8 ${h*-0.14}, 4.6 ${h*0.06} C5.3 ${h*0.26}, 2.2 ${h*0.55}, 2.3 ${h*0.78} C2.4 ${h*0.96}, 4.8 ${h*0.92}, 4.9 ${h*0.72} C5.0 ${h*0.58}, 3.6 ${h*0.54}, 3.2 ${h*0.64}" fill="none" stroke="${color}" stroke-width="0.68" stroke-linecap="round"/>
+        <path d="M3.4 ${h*1.08} C5.3 ${h*0.96}, 5.5 ${h*0.55}, 3.2 ${h*0.22} C2.0 ${h*0.04}, 3.6 ${h*-0.14}, 4.3 ${h*0.06} C5.0 ${h*0.26}, 2.1 ${h*0.55}, 2.2 ${h*0.78} C2.3 ${h*0.96}, 4.6 ${h*0.92}, 4.7 ${h*0.72} C4.8 ${h*0.58}, 3.4 ${h*0.54}, 3.0 ${h*0.64}" fill="none" stroke="${color}" stroke-width="0.6" stroke-linecap="round"/>
       </g>`;
     }
 
-    function buildSheetColumnSvg(sheetNumber, heightMm, xOffsetMm, spanWidthMm, isTab) {
-      const override = state.pageOverrides[sheetNumber];
+    function renderKeySigSvg(keyVal, x, y, h, color) {
+      const n = parseInt(keyVal, 10) || 0;
+      if (n === 0) return "";
+      const isSharp = n > 0;
+      const count = Math.abs(n);
+      const glyph = isSharp ? "♯" : "♭";
+      const offsets = isSharp ? [0, 0.35, -0.1, 0.25] : [0.5, 0.15, 0.6, 0.25];
+      let out = "";
+      for (let i = 0; i < count; i++) {
+        out += `<text x="${x + i * 2.1}" y="${y + h * (0.28 + offsets[i])}" font-size="${h * 0.48}" fill="${color}">${glyph}</text>`;
+      }
+      return out;
+    }
+
+    function buildSheetColumnSvg(pageNumber, heightMm, xOffsetMm, spanWidthMm, isTab) {
+      const override = state.pageOverrides[pageNumber];
       const clef = (override && override.clef) ? override.clef : $("clef").value;
-      const customTitle = (override && override.title) ? override.title.trim() : "";
-      const baseTitle = $("titleInput").value.trim();
-      const titleText = customTitle || baseTitle;
+      const titleScope = $("titleScope").value;
+      const showHeader = (titleScope === "all") || (titleScope === "first" && pageNumber === 1) || (override && override.title);
+      const titleText = (override && override.title) ? override.title.trim() : $("titleInput").value.trim();
       const composerText = $("composerInput").value.trim();
 
       const lines = isTab ? 6 : 5;
       const staffH = parseFloat($("staffHeight").value);
       const gap = parseFloat($("staffGap").value);
-      const top = parseFloat($("marginTop").value) + ($("showMeta").checked ? 10 : 0);
+      const top = parseFloat($("marginTop").value) + (showHeader ? 10 : 0);
       const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 8 : 0);
       const color = $("lineColor").value;
       const strokeW = parseFloat($("lineWeight").value);
@@ -735,57 +803,88 @@
       const w = Math.max(20, rightX - leftX);
 
       const parts = [];
-      if ($("showMeta").checked) {
+      if (showHeader) {
         if (titleText) {
           parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${parseFloat($("marginTop").value)}" text-anchor="middle" font-size="4.4" font-weight="700" fill="${color}">${escapeXml(titleText)}</text>`);
         }
         if (composerText) {
-          parts.push(`<text x="${rightX}" y="${parseFloat($("marginTop").value) + 4}" text-anchor="end" font-size="2.7" fill="#555">${escapeXml(composerText)}</text>`);
+          parts.push(`<text x="${rightX}" y="${parseFloat($("marginTop").value) + 4}" text-anchor="end" font-size="2.6" fill="#555">${escapeXml(composerText)}</text>`);
         }
       }
 
+      const bars = parseInt($("barsPerSys").value, 10);
+      const repeatClef = $("clefRepeat").value === "all";
+      const measureMode = $("measureNums").value;
+      const keyVal = $("keySig").value;
+      const keyWidth = Math.abs(parseInt(keyVal, 10) || 0) * 2.1;
+      const timeSig = $("showTimeSig").checked ? $("timeSig").value : "";
+
+      let barCounter = 1;
       for (let s = 0; s < sysCount; s++) {
         const y0 = top + s * step;
         if ($("chordStrip").checked) {
-          parts.push(`<rect x="${leftX}" y="${y0 - 6}" width="${w}" height="5" fill="none" stroke="${color}" stroke-width="${strokeW * 0.6}" stroke-dasharray="1.2,1.2"/>`);
+          parts.push(`<rect x="${leftX}" y="${y0 - 5.5}" width="${w}" height="4.5" fill="none" stroke="${color}" stroke-width="${strokeW * 0.65}" stroke-dasharray="1.2,1.2"/>`);
         }
         for (let st = 0; st < stavesInSys; st++) {
           const sy = y0 + st * (staffH + gap * 0.45);
           const dy = staffH / (lines - 1);
           for (let l = 0; l < lines; l++) {
             const ly = sy + l * dy;
-            parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="${color}" stroke-width="${strokeW * 0.65}"/>`);
+            parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="${color}" stroke-width="${strokeW * 0.7}"/>`);
           }
-          if (!isTab && s === 0) {
-            parts.push(renderClefSvg(clef, leftX + 1.2, sy, staffH, color));
+
+          if (!isTab && (repeatClef || s === 0)) {
+            parts.push(renderClefSvg(clef, leftX + 1.0, sy, staffH, color));
+            if (keyVal !== "0") {
+              parts.push(renderKeySigSvg(keyVal, leftX + 8.6, sy, staffH, color));
+            }
           }
+
+          if (!isTab && s === 0 && timeSig) {
+            const [num, den] = timeSig.split("/");
+            const tx = leftX + 9.2 + keyWidth;
+            parts.push(`<text x="${tx}" y="${sy + staffH * 0.44}" text-anchor="middle" font-size="${staffH * 0.46}" font-weight="700" fill="${color}">${num}</text>`);
+            parts.push(`<text x="${tx}" y="${sy + staffH * 0.90}" text-anchor="middle" font-size="${staffH * 0.46}" font-weight="700" fill="${color}">${den}</text>`);
+          }
+
           if ($("connectLine").checked) {
             parts.push(`<line x1="${leftX}" y1="${sy}" x2="${leftX}" y2="${sy + staffH}" stroke="${color}" stroke-width="${strokeW}"/>`);
           }
-          const bars = parseInt($("barsPerSys").value, 10);
+
           if (bars > 0) {
             for (let b = 1; b <= bars; b++) {
               const bx = leftX + (w * b) / bars;
-              parts.push(`<line x1="${bx}" y1="${sy}" x2="${bx}" y2="${sy + staffH}" stroke="${color}" stroke-width="${strokeW * 0.65}"/>`);
+              parts.push(`<line x1="${bx}" y1="${sy}" x2="${bx}" y2="${sy + staffH}" stroke="${color}" stroke-width="${strokeW * 0.7}"/>`);
             }
           }
         }
+
+        if (measureMode === "system" && bars > 0) {
+          parts.push(`<text x="${leftX}" y="${y0 - 1.2}" font-size="2.3" fill="#64748b">${barCounter}</text>`);
+        } else if (measureMode === "all" && bars > 0) {
+          for (let b = 0; b < bars; b++) {
+            const bx = leftX + (w * b) / bars + 0.8;
+            parts.push(`<text x="${bx}" y="${y0 - 1.2}" font-size="2.1" fill="#64748b">${barCounter + b}</text>`);
+          }
+        }
+        if (bars > 0) barCounter += bars;
+
         if ($("braces").checked && stavesInSys > 1) {
-          parts.push(`<line x1="${leftX - 1.5}" y1="${y0}" x2="${leftX - 1.5}" y2="${y0 + sysHeight}" stroke="${color}" stroke-width="${strokeW * 1.4}"/>`);
+          parts.push(`<line x1="${leftX - 1.4}" y1="${y0}" x2="${leftX - 1.4}" y2="${y0 + sysHeight}" stroke="${color}" stroke-width="${strokeW * 1.4}"/>`);
         }
         if ($("lyricsLine").checked) {
-          const ly = y0 + sysHeight + 3.2;
+          const ly = y0 + sysHeight + 3.0;
           parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="#94a3b8" stroke-width="0.35" stroke-dasharray="2,2"/>`);
         }
       }
 
       if ($("pageNums").checked) {
-        parts.push(`<text x="${rightX}" y="${heightMm - 5}" text-anchor="end" font-size="3.1" fill="#555">${sheetNumber}</text>`);
+        parts.push(`<text x="${rightX}" y="${heightMm - 4.8}" text-anchor="end" font-size="3.0" fill="#555">${pageNumber}</text>`);
       }
       return parts.join("");
     }
 
-    function renderSvg(pageIndex) {
+    function renderSvg(sheetIndex) {
       const [wMm, hMm] = getPageDimsMm();
       const twoUp = $("twoUp").checked;
       const gutter = twoUp ? parseFloat($("gutter").value) : 0;
@@ -794,13 +893,13 @@
       let inner = "";
       if (twoUp) {
         const half = (wMm - gutter) / 2;
-        inner += buildSheetColumnSvg(pageIndex * 2 - 1, hMm, 0, half, isTab);
-        inner += buildSheetColumnSvg(pageIndex * 2, hMm, half + gutter, half, isTab);
+        inner += buildSheetColumnSvg(sheetIndex * 2 - 1, hMm, 0, half, isTab);
+        inner += buildSheetColumnSvg(sheetIndex * 2, hMm, half + gutter, half, isTab);
         if ($("foldLine").checked) {
           inner += `<line x1="${half + gutter / 2}" y1="4" x2="${half + gutter / 2}" y2="${hMm - 4}" stroke="#64748b" stroke-width="0.4" stroke-dasharray="2,2"/>`;
         }
       } else {
-        inner += buildSheetColumnSvg(pageIndex, hMm, 0, wMm, isTab);
+        inner += buildSheetColumnSvg(sheetIndex, hMm, 0, wMm, isTab);
       }
 
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm"><rect width="${wMm}" height="${hMm}" fill="#ffffff"/>${inner}</svg>`;
@@ -808,8 +907,8 @@
 
     function computeDisplaySize(wMm, hMm) {
       const scrollEl = $("canvasScroll");
-      const availW = Math.max(220, scrollEl.clientWidth - 42);
-      const availH = Math.max(220, scrollEl.clientHeight - 42);
+      const availW = Math.max(220, scrollEl.clientWidth - 38);
+      const availH = Math.max(220, scrollEl.clientHeight - 38);
       const aspect = wMm / hMm;
 
       if (state.zoomMode === "fit" || window.innerWidth <= 900) {
@@ -827,8 +926,12 @@
       return { dispW: basePxW * scale, dispH: (basePxW * scale) / aspect };
     }
 
+    function getTargetPageNumber() {
+      return $("twoUp").checked ? (state.currentSheet * 2 - 1) : state.currentSheet;
+    }
+
     function syncOverrideControls() {
-      const p = state.currentPage;
+      const p = getTargetPageNumber();
       const ov = state.pageOverrides[p];
       $("overridePageNum").textContent = String(p);
       $("pageOverrideToggle").checked = Boolean(ov);
@@ -836,14 +939,14 @@
       $("pageClefInput").value = ov ? (ov.clef || "") : "";
 
       const count = Object.keys(state.pageOverrides).length;
-      $("overrideCount").textContent = `${count} custom ${count === 1 ? "page" : "pages"}`;
-      $("pageModeBadge").textContent = ov ? `Page ${p} override` : "Shared template";
+      $("overrideCount").textContent = `${count} custom`;
+      $("pageModeBadge").textContent = ov ? `Page ${p} custom` : "Shared template";
     }
 
     function updateAll() {
       const [wMm, hMm] = getPageDimsMm();
-      const pages = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
-      state.currentPage = Math.min(state.currentPage, pages);
+      const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      state.currentSheet = Math.min(state.currentSheet, sheets);
 
       $("gutterVal").textContent = `${$("gutter").value} mm`;
       $("staffHVal").textContent = `${$("staffHeight").value} mm`;
@@ -851,8 +954,12 @@
       $("lrVal").textContent = $("marginLR").value;
       $("topVal").textContent = $("marginTop").value;
       $("botVal").textContent = $("marginBot").value;
-      $("pageLabel").textContent = `${state.currentPage} / ${pages}`;
-      $("metaLabel").textContent = `${$("paperSize").value} · ${wMm} × ${hMm} mm · ${$("twoUp").checked ? "2-Up Half-Fold" : "Single"}`;
+
+      const twoUp = $("twoUp").checked;
+      $("pageLabel").textContent = twoUp
+        ? `Sheet ${state.currentSheet} · p.${state.currentSheet * 2 - 1}–${state.currentSheet * 2}`
+        : `Sheet ${state.currentSheet} / ${sheets}`;
+      $("metaLabel").textContent = `${$("paperSize").value} · ${wMm} × ${hMm} mm · ${twoUp ? "2-Up Half-Fold" : "Single"}`;
 
       syncOverrideControls();
 
@@ -863,12 +970,12 @@
       const stage = $("sheetStage");
       stage.innerHTML = "";
 
-      for (let p = 1; p <= pages; p++) {
+      for (let s = 1; s <= sheets; s++) {
         const frame = document.createElement("div");
         frame.className = "sheet-frame";
         frame.style.width = `${Math.floor(dispW)}px`;
         frame.style.height = `${Math.floor(dispH)}px`;
-        frame.innerHTML = renderSvg(p);
+        frame.innerHTML = renderSvg(s);
         stage.appendChild(frame);
       }
 
@@ -911,7 +1018,7 @@
     }
 
     function saveCurrentOverrideFromInputs() {
-      const p = state.currentPage;
+      const p = getTargetPageNumber();
       if (!$("pageOverrideToggle").checked) {
         delete state.pageOverrides[p];
       } else {
@@ -939,7 +1046,7 @@
       saveCurrentOverrideFromInputs();
     });
     $("clearOverrideBtn").addEventListener("click", () => {
-      delete state.pageOverrides[state.currentPage];
+      delete state.pageOverrides[getTargetPageNumber()];
       updateAll();
     });
 
@@ -954,18 +1061,18 @@
     $("zoomFit").onclick = () => { state.zoomMode = "fit"; updateAll(); };
     $("zoom100").onclick = () => { state.zoomMode = "100"; updateAll(); };
     $("zoom125").onclick = () => { state.zoomMode = "125"; updateAll(); };
-    $("prevPage").onclick = () => { if (state.currentPage > 1) { state.currentPage--; updateAll(); } };
+    $("prevPage").onclick = () => { if (state.currentSheet > 1) { state.currentSheet--; updateAll(); } };
     $("nextPage").onclick = () => {
-      const maxP = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
-      if (state.currentPage < maxP) { state.currentPage++; updateAll(); }
+      const maxS = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      if (state.currentSheet < maxS) { state.currentSheet++; updateAll(); }
     };
     $("printBtn").onclick = () => window.print();
     $("dlPdfBtn").onclick = () => window.print();
     $("dlSvgBtn").onclick = () => {
-      const blob = new Blob([renderSvg(state.currentPage)], { type: "image/svg+xml;charset=utf-8" });
+      const blob = new Blob([renderSvg(state.currentSheet)], { type: "image/svg+xml;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `sheet-page-${state.currentPage}.svg`;
+      a.download = `sheet-${state.currentSheet}.svg`;
       a.click();
       URL.revokeObjectURL(a.href);
     };

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blank Sheet Music &amp; TAB Generator</title>
-  <!-- Note: Music symbol geometry/credits reference; glyph paths derived from Bravura (OFL 1.1) / custom vector outlines. -->
+  <!-- Note: Music symbol geometry/credits reference; glyph paths derived from Bravura (OFL 1.1). -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
@@ -847,6 +847,41 @@
       "lineWeight", "lineColor"
     ];
 
+    // Bravura (OFL 1.1) opentype.js Glyph Inspector 추출 경로 (unitsPerEm = 1000, Y-up)
+    const BRAVURA_GLYPHS = {
+      gClef: {
+        unitsPerEm: 1000,
+        baselineRatio: 0.75,
+        d:
+          "M376 415 C382 434 374 427 376 428 C438 491 398 449 419 470 C572 815 522 583 572 702 C507 1048 572 902 548 988 C455 1098 492 1070 466 1098 C390 1050 441 1098 410 1072 C292 739 316 968 292 843 C306 575 292 681 299 616 C297 551 308 563 309 561 C112 373 233 498 164 437 C0 87 43 287 0 194 C364 -252 0 -87 119 -252 C433 -246 387 -252 413 -250 C448 -255 444 -244 446 -243 C475 -456 460 -322 475 -409 C316 -622 475 -604 375 -622 C236 -593 262 -622 236 -606 C268 -576 236 -586 245 -583 C335 -482 299 -567 335 -540 C239 -380 335 -427 300 -380 C132 -495 172 -380 132 -433 C322 -658 132 -560 171 -658 C519 -458 389 -658 519 -628 C490 -244 519 -401 501 -306 C503 -227 488 -232 489 -233 C671 11 604 -187 671 -102 C430 252 671 139 577 252 C401 270 404 252 404 252 Z " +
+          "M470 943 C530 861 503 943 530 916 C419 650 530 792 497 728 C356 591 403 634 379 611 C343 599 349 585 345 586 C337 691 339 625 337 659 C470 943 337 847 409 943 Z " +
+          "M361 262 C346 238 364 243 364 244 C201 44 258 208 201 129 C316 -133 201 -46 248 -110 C343 -139 324 -136 336 -139 C355 -128 351 -139 355 -134 C340 -115 355 -121 347 -118 C268 -8 298 -97 268 -54 C368 109 268 49 307 92 C388 101 384 113 386 112 L438 -197 C424 -211 440 -208 439 -208 C368 -216 408 -214 388 -216 C80 20 193 -216 80 -119 C173 252 80 79 90 158 C326 394 233 319 279 356 C340 390 336 402 338 401 Z " +
+          "M430 103 C441 117 428 115 429 118 C589 -46 522 110 589 42 C495 -188 589 -109 551 -160 C479 -182 483 -194 481 -194 Z"
+      },
+      cClef: {
+        unitsPerEm: 1000,
+        baselineRatio: 0.5,
+        d:
+          "M230 482 C209 503 230 496 223 503 L208 503 C187 482 194 503 187 496 L187 -482 C208 -503 187 -496 194 -503 L209 -503 C230 -482 223 -503 230 -496 L230 -44 C239 -38 230 -36 235 -37 C328 -184 265 -45 307 -71 C347 -209 331 -200 337 -209 C368 -182 358 -209 363 -199 C475 -89 381 -138 404 -89 C558 -284 540 -89 558 -153 C452 -474 558 -415 535 -474 C394 -466 430 -474 410 -471 C367 -447 377 -461 367 -454 C394 -432 367 -442 383 -436 C434 -367 414 -425 434 -405 C366 -298 434 -323 405 -298 C289 -380 323 -298 289 -327 C463 -506 289 -443 344 -506 C699 -287 627 -506 699 -391 C490 -53 699 -149 623 -53 C429 -62 461 -53 442 -58 C413 -65 424 -64 418 -65 C400 -61 409 -65 404 -64 C364 0 386 -52 364 -20 C400 61 364 20 386 52 C413 65 404 64 409 65 C429 62 418 65 424 64 C490 53 442 58 461 53 C699 287 623 53 699 149 C463 506 699 391 627 506 C289 380 344 506 289 443 C366 298 289 327 323 298 C434 367 405 298 434 323 C394 432 434 405 414 425 C367 447 383 436 367 442 C394 466 367 454 377 461 C452 474 410 471 430 474 C558 284 535 474 558 415 C475 89 558 153 540 89 C368 182 404 89 381 138 C347 209 363 199 358 209 C328 184 337 209 331 200 C239 38 307 71 265 45 C230 44 235 37 230 36 Z " +
+          "M21 503 C0 482 7 503 0 496 L0 -482 C21 -503 0 -496 7 -503 L107 -503 C128 -482 121 -503 128 -496 L128 482 C107 503 128 496 121 503 Z"
+      },
+      fClef: {
+        unitsPerEm: 1000,
+        baselineRatio: 0.25,
+        d:
+          "M252 262 C0 39 78 262 0 135 C123 -110 0 -41 42 -110 C229 -4 186 -110 229 -66 C133 100 229 60 182 100 C83 93 106 100 96 93 C67 111 70 93 67 101 C229 224 67 151 127 224 C381 -37 335 224 381 120 C297 -356 381 -140 359 -260 C10 -605 237 -449 134 -534 C-5 -623 1 -610 -5 -615 C8 -635 -5 -629 -1 -635 C25 -630 13 -635 19 -633 C392 -375 158 -565 286 -489 C531 -28 479 -281 531 -159 C252 262 531 146 425 262 Z " +
+          "M629 180 C574 125 598 180 574 156 C629 70 574 94 598 70 C684 125 660 70 684 94 C629 180 684 156 660 180 Z " +
+          "M630 -71 C576 -125 599 -71 576 -94 C630 -179 576 -156 599 -179 C684 -125 661 -179 684 -156 C630 -71 684 -94 661 -71 Z"
+      },
+      percClef: {
+        unitsPerEm: 1000,
+        baselineRatio: 0.5,
+        d:
+          "M160 -235 L160 235 C146 250 160 243 154 250 L14 250 C0 235 6 250 0 243 L0 -235 C14 -250 0 -243 6 -250 L146 -250 C160 -235 154 -250 160 -243 Z " +
+          "M382 235 C368 250 382 243 376 250 L236 250 C222 235 228 250 222 243 L222 -235 C236 -250 222 -243 228 -250 L368 -250 C382 -235 376 -250 382 -243 Z"
+      }
+    };
+
     const state = {
       cat: "single",
       preset: "1 staff",
@@ -938,36 +973,16 @@
       }[c]));
     }
 
-    // 경량 벡터 패스 (외부 유료/상용 악보 폰트 비의존)
     function renderClefSvg(clef, x, y, h, color) {
       if (clef === "none") return "";
-      const scaleH = Math.min(h, 9.4);
-      const yOffset = y + (h - scaleH) * 0.5;
-      if (clef === "bass") {
-        return `<g transform="translate(${x},${yOffset})" fill="${color}">
-          <path d="M1.1 ${scaleH*0.32} C1.2 ${scaleH*0.04}, 6.1 ${scaleH*0.03}, 6.2 ${scaleH*0.38} C6.3 ${scaleH*0.70}, 3.1 ${scaleH*0.89}, 0.7 ${scaleH*0.99} C2.4 ${scaleH*0.82}, 4.5 ${scaleH*0.60}, 4.4 ${scaleH*0.35} C4.3 ${scaleH*0.14}, 2.0 ${scaleH*0.16}, 1.8 ${scaleH*0.34} Z"/>
-          <circle cx="7.4" cy="${scaleH*0.24}" r="0.62"/>
-          <circle cx="7.4" cy="${scaleH*0.49}" r="0.62"/>
-        </g>`;
+      const keyMap = { treble: "gClef", alto: "cClef", bass: "fClef", perc: "percClef" };
+      const glyph = BRAVURA_GLYPHS[keyMap[clef]];
+      if (glyph && glyph.d) {
+        const scale = h / (glyph.unitsPerEm * 0.65);
+        const baselineY = y + h * glyph.baselineRatio;
+        return `<g transform="translate(${x},${baselineY}) scale(${scale}, ${-scale})" fill="${color}"><path d="${glyph.d}"/></g>`;
       }
-      if (clef === "alto") {
-        return `<g transform="translate(${x},${yOffset})" fill="${color}">
-          <rect x="0.8" y="${scaleH*0.04}" width="1.15" height="${scaleH*0.92}"/>
-          <rect x="2.35" y="${scaleH*0.04}" width="0.45" height="${scaleH*0.92}"/>
-          <path d="M2.8 ${scaleH*0.48} C5.6 ${scaleH*0.12}, 7.3 ${scaleH*0.30}, 4.9 ${scaleH*0.48} C7.3 ${scaleH*0.66}, 5.6 ${scaleH*0.88}, 2.8 ${scaleH*0.52} C4.5 ${scaleH*0.72}, 5.4 ${scaleH*0.58}, 4.0 ${scaleH*0.48} C5.4 ${scaleH*0.38}, 4.5 ${scaleH*0.24}, 2.8 ${scaleH*0.44} Z"/>
-        </g>`;
-      }
-      if (clef === "perc") {
-        return `<g transform="translate(${x},${yOffset})" fill="${color}">
-          <rect x="1.2" y="${scaleH*0.16}" width="1.5" height="${scaleH*0.68}"/>
-          <rect x="4.1" y="${scaleH*0.16}" width="1.5" height="${scaleH*0.68}"/>
-        </g>`;
-      }
-      return `<g transform="translate(${x},${yOffset})" fill="${color}">
-        <path d="M4.2 ${scaleH*-0.12} C5.4 ${scaleH*0.12}, 4.5 ${scaleH*0.38}, 3.1 ${scaleH*0.58} C1.9 ${scaleH*0.74}, 2.2 ${scaleH*0.92}, 3.7 ${scaleH*0.93} C4.9 ${scaleH*0.94}, 5.5 ${scaleH*0.83}, 5.1 ${scaleH*0.72} C4.8 ${scaleH*0.63}, 3.7 ${scaleH*0.64}, 3.5 ${scaleH*0.72} C3.3 ${scaleH*0.78}, 4.1 ${scaleH*0.82}, 4.4 ${scaleH*0.77} C4.1 ${scaleH*0.87}, 2.7 ${scaleH*0.85}, 2.8 ${scaleH*0.71} C2.9 ${scaleH*0.57}, 5.5 ${scaleH*0.38}, 5.2 ${scaleH*0.10} C5.0 ${scaleH*-0.04}, 4.4 ${scaleH*-0.10}, 4.2 ${scaleH*-0.12} Z"/>
-        <rect x="3.75" y="${scaleH*0.02}" width="0.65" height="${scaleH*1.12}" rx="0.3"/>
-        <circle cx="3.7" cy="${scaleH*1.14}" r="0.72"/>
-      </g>`;
+      return "";
     }
 
     // 세로 3-slice 조립식 Brace (피아노/다중 오선 중괄호)
@@ -1118,15 +1133,15 @@
           }
 
           if (!isTab && (repeatClef || s === 0)) {
-            parts.push(renderClefSvg(clef, leftX + 1.0, sy, staffH, color));
+            parts.push(renderClefSvg(clef, leftX + 1.2, sy, staffH, color));
             if (keyVal !== "0") {
-              parts.push(renderKeySigSvg(keyVal, leftX + 8.8, sy, staffH, color));
+              parts.push(renderKeySigSvg(keyVal, leftX + 9.2, sy, staffH, color));
             }
           }
 
           if (!isTab && s === 0 && timeSig) {
             const [num, den] = timeSig.split("/");
-            const tx = leftX + 9.6 + keyWidth;
+            const tx = leftX + 10.2 + keyWidth;
             parts.push(`<text x="${tx}" y="${sy + staffH * 0.44}" text-anchor="middle" font-size="${staffH * 0.46}" font-weight="700" fill="${color}">${num}</text>`);
             parts.push(`<text x="${tx}" y="${sy + staffH * 0.90}" text-anchor="middle" font-size="${staffH * 0.46}" font-weight="700" fill="${color}">${den}</text>`);
           }

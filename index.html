@@ -93,9 +93,7 @@
       border-radius: 6px;
     }
 
-    .btn-preset:hover {
-      background: rgba(99, 102, 241, 0.28);
-    }
+    .btn-preset:hover { background: rgba(99, 102, 241, 0.28); }
 
     .btn-reset {
       width: auto;
@@ -108,9 +106,7 @@
       white-space: nowrap;
     }
 
-    .btn-reset:hover {
-      background: rgba(248, 113, 113, 0.2);
-    }
+    .btn-reset:hover { background: rgba(248, 113, 113, 0.2); }
 
     .sidebar-body {
       flex: 1 1 auto;
@@ -162,7 +158,6 @@
       transition: all 0.12s ease;
     }
 
-    /* 카테고리 본 버튼: 하단 라인 탭 */
     .cat-tabs {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -187,7 +182,6 @@
       border-bottom-color: var(--accent);
     }
 
-    /* 서브 프리셋 버튼: 칩 */
     .preset-chip {
       background: #121728;
       border: 1px solid var(--line);
@@ -200,13 +194,6 @@
       background: var(--accent-soft);
       border-color: var(--accent);
       color: #e0e7ff;
-    }
-
-    .btn-ghost {
-      width: auto;
-      padding: 3px 8px;
-      font-size: 10.5px;
-      background: transparent;
     }
 
     label.field {
@@ -236,11 +223,7 @@
 
     .check input { width: auto; margin: 0; accent-color: var(--accent); }
 
-    .title-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .title-group { display: flex; flex-direction: column; gap: 4px; }
 
     .title-block {
       background: rgba(15, 19, 32, 0.55);
@@ -318,11 +301,7 @@
       align-items: center;
     }
 
-    .color-bar input[type="color"] {
-      height: 24px;
-      padding: 1px;
-      cursor: pointer;
-    }
+    .color-bar input[type="color"] { height: 24px; padding: 1px; cursor: pointer; }
 
     .swatch-btn {
       height: 24px;
@@ -360,11 +339,10 @@
       background: #2e1d5c;
       color: #f3e8ff;
       border: 1px solid #a855f7;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-size: 11.5px;
     }
 
-    /* 검로드 풀와이드 클릭 버튼 */
     .gumroad-cta {
       display: flex;
       align-items: center;
@@ -384,10 +362,7 @@
       transition: transform 0.12s ease, filter 0.12s ease;
     }
 
-    .gumroad-cta:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
+    .gumroad-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
     .workspace {
       display: flex;
@@ -410,12 +385,7 @@
       flex-wrap: wrap;
     }
 
-    .meta-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
+    .meta-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
     .meta {
       font-size: 11.5px;
@@ -435,13 +405,7 @@
       white-space: nowrap;
     }
 
-    .zoom-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
+    .zoom-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .zoom-controls button { width: auto; padding: 3px 9px; font-size: 11px; }
     .zoom-controls button.active {
       background: var(--accent);
@@ -459,9 +423,7 @@
       display: block;
     }
 
-    .canvas-scroll.fit-mode {
-      overflow-x: hidden;
-    }
+    .canvas-scroll.fit-mode { overflow-x: hidden; }
 
     .sheet-stage {
       width: fit-content;
@@ -479,41 +441,17 @@
       flex-shrink: 0;
     }
 
-    .sheet-frame svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    .sheet-frame svg { display: block; width: 100%; height: 100%; }
 
     @media (max-width: 900px) {
-      html, body {
-        height: auto;
-        overflow: visible;
-      }
-      .app {
-        display: flex;
-        flex-direction: column;
-        height: auto;
-        width: 100%;
-      }
-      .sidebar, .workspace {
-        height: auto;
-        border-right: 0;
-      }
-      .sidebar-body {
-        overflow: visible;
-      }
-      .canvas-scroll {
-        overflow: visible;
-        padding: 12px;
-      }
-      .sheet-stage {
-        min-width: 0;
-        width: 100%;
-      }
+      html, body { height: auto; overflow: visible; }
+      .app { display: flex; flex-direction: column; height: auto; width: 100%; }
+      .sidebar, .workspace { height: auto; border-right: 0; }
+      .sidebar-body { overflow: visible; }
+      .canvas-scroll { overflow: visible; padding: 12px; }
+      .sheet-stage { min-width: 0; width: 100%; }
     }
 
-    /* 인쇄/PDF 전용: 인라인 px 크기 무시하고 exact mm로 출력 + 마지막 빈 페이지 제거 */
     @media print {
       html, body {
         margin: 0 !important;
@@ -533,9 +471,7 @@
         overflow: visible !important;
         background: #fff !important;
       }
-      .sidebar, .toolbar {
-        display: none !important;
-      }
+      .sidebar, .toolbar { display: none !important; }
       .sheet-frame {
         width: var(--print-w, 297mm) !important;
         height: var(--print-h, 210mm) !important;
@@ -551,11 +487,7 @@
         page-break-after: auto !important;
         break-after: auto !important;
       }
-      .sheet-frame svg {
-        width: 100% !important;
-        height: 100% !important;
-        display: block !important;
-      }
+      .sheet-frame svg { width: 100% !important; height: 100% !important; display: block !important; }
     }
   </style>
 </head>
@@ -578,14 +510,12 @@
       </div>
 
       <div class="sidebar-body">
-        <!-- 1. Staves -->
         <div class="card">
           <div class="card-title">Type of Staves</div>
           <div id="catTabs" class="cat-tabs"></div>
           <div id="presetButtons" class="grid-3"></div>
         </div>
 
-        <!-- 2. Notation -->
         <div class="card">
           <div class="card-title">Notation</div>
           <div class="grid-4" style="margin-bottom:4px;">
@@ -628,46 +558,51 @@
             <label class="field">Key Sig
               <select id="keySig">
                 <option value="0" selected>C / Am</option>
-                <option value="1">1♯ (G)</option>
-                <option value="2">2♯ (D)</option>
-                <option value="3">3♯ (A)</option>
-                <option value="4">4♯ (E)</option>
-                <option value="-1">1♭ (F)</option>
-                <option value="-2">2♭ (B♭)</option>
-                <option value="-3">3♭ (E♭)</option>
-                <option value="-4">4♭ (A♭)</option>
+                <option value="1">1# (G)</option>
+                <option value="2">2# (D)</option>
+                <option value="3">3# (A)</option>
+                <option value="4">4# (E)</option>
+                <option value="-1">1b (F)</option>
+                <option value="-2">2b (Bb)</option>
+                <option value="-3">3b (Eb)</option>
+                <option value="-4">4b (Ab)</option>
               </select>
             </label>
           </div>
-          <div class="grid-2">
+          <div class="grid-3">
             <label class="field">Clef Repeat
               <select id="clefRepeat">
                 <option value="all" selected>All systems</option>
-                <option value="first">First system only</option>
+                <option value="first">First only</option>
               </select>
             </label>
-            <label class="field">Measure Numbers
+            <label class="field">Time Sig Scope
+              <select id="timeSigScope">
+                <option value="first" selected>Page 1 only</option>
+                <option value="sheet">Every sheet</option>
+              </select>
+            </label>
+            <label class="field">Measure Nos.
               <select id="measureNums">
                 <option value="none" selected>Hidden</option>
-                <option value="system">Start of system</option>
+                <option value="system">System start</option>
                 <option value="all">Every bar</option>
               </select>
             </label>
           </div>
         </div>
 
-        <!-- 3. Title & Composer (A-1 / A-2 / B 구조) -->
         <div class="card">
           <div class="card-title">Title &amp; Composer</div>
           <div class="title-group">
             <div class="title-block">
               <div class="title-block-head">
                 <label class="check"><input id="firstTitleOn" type="checkbox" checked /> <strong>A-1. First Page</strong></label>
-                <label class="check"><input id="allPagesSameOn" type="checkbox" /> <span>A-2. Apply to All Pages</span></label>
+                <label class="check"><input id="allPagesSameOn" type="checkbox" /> <span>A-2. All Pages</span></label>
               </div>
               <div class="grid-2">
                 <input id="firstTitle" type="text" value="Nocturne in C Minor" placeholder="First page title" />
-                <input id="firstSub" type="text" value="F. Chopin · Op. posth." placeholder="Composer / subtitle" />
+                <input id="firstSub" type="text" value="F. Chopin - Op. posth." placeholder="Composer / subtitle" />
               </div>
             </div>
 
@@ -677,14 +612,13 @@
                 <span style="font-size:9.5px; color:var(--muted);">Auto-off A-2</span>
               </div>
               <div class="grid-2">
-                <input id="otherTitle" type="text" placeholder="Running header title" />
-                <input id="otherSub" type="text" placeholder="Composer / subtitle" />
+                <input id="otherTitle" type="text" value="Movement II - Continuo" placeholder="Running title (p.2+)" />
+                <input id="otherSub" type="text" value="" placeholder="Subtitle / tempo" />
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 4. Page & Layout -->
         <div class="card">
           <div class="card-title">Page &amp; Layout</div>
           <div class="grid-3" style="margin-bottom:4px;">
@@ -719,7 +653,6 @@
           <input id="gutter" type="range" min="4" max="28" value="12" />
         </div>
 
-        <!-- 5. Fine Tuning -->
         <div class="card">
           <div class="card-title">Fine Tuning</div>
           <div class="check-row">
@@ -757,9 +690,9 @@
 
           <div class="grid-2" style="gap:5px;">
             <select id="lineWeight">
-              <option value="0.45" selected>Thin (0.45 pt)</option>
+              <option value="0.3">Thin (0.3 pt)</option>
+              <option value="0.45" selected>Light (0.45 pt)</option>
               <option value="0.6">Normal (0.6 pt)</option>
-              <option value="0.9">Bold (0.9 pt)</option>
             </select>
             <div class="color-bar">
               <input id="lineColor" type="color" value="#111111" aria-label="Line color" />
@@ -774,12 +707,9 @@
 
       <div class="sidebar-foot">
         <button id="dlSvgZipBtn" class="btn-primary" type="button">Download SVG (All Sheets ZIP)</button>
-        <div class="grid-2">
-          <button id="dlPdfBtn" class="btn-ghost" style="width:100%; padding:6px; border-color:#4c567a;" type="button">Vector PDF</button>
-          <button id="printBtn" class="btn-print" type="button">Print Now</button>
-        </div>
+        <button id="printPdfBtn" class="btn-print" type="button">Print / Save Vector PDF</button>
         <a class="gumroad-cta" href="https://gumroad.com" target="_blank" rel="noopener">
-          30+ Ready-to-Print AI &amp; SVG Pack · $4.99 &rarr;
+          30+ Ready-to-Print AI &amp; SVG Pack - $4.99 &rarr;
         </a>
       </div>
     </aside>
@@ -822,7 +752,7 @@
     };
 
     const FIELD_IDS = [
-      "clef", "timeSig", "barsPerSys", "keySig", "clefRepeat", "measureNums",
+      "clef", "timeSig", "barsPerSys", "keySig", "clefRepeat", "timeSigScope", "measureNums",
       "firstTitleOn", "allPagesSameOn", "firstTitle", "firstSub",
       "otherTitleOn", "otherTitle", "otherSub",
       "paperSize", "orientation", "pages", "twoUp", "foldLine", "pageNums", "chordStrip", "gutter",
@@ -906,29 +836,31 @@
 
     function renderClefSvg(clef, x, y, h, color) {
       if (clef === "none") return "";
+      const scaleH = Math.min(h, 9.2);
+      const yOffset = y + (h - scaleH) * 0.5;
       if (clef === "bass") {
-        return `<g transform="translate(${x},${y})">
-          <path d="M1.2 ${h*0.32} C1.2 ${h*0.08}, 5.5 ${h*0.06}, 5.8 ${h*0.34} C6.1 ${h*0.62}, 3.1 ${h*0.84}, 0.9 ${h*0.95}" fill="none" stroke="${color}" stroke-width="0.62" stroke-linecap="round"/>
-          <circle cx="7.0" cy="${h*0.24}" r="0.58" fill="${color}"/>
-          <circle cx="7.0" cy="${h*0.48}" r="0.58" fill="${color}"/>
+        return `<g transform="translate(${x},${yOffset})">
+          <path d="M1.2 ${scaleH*0.32} C1.2 ${scaleH*0.08}, 5.5 ${scaleH*0.06}, 5.8 ${scaleH*0.34} C6.1 ${scaleH*0.62}, 3.1 ${scaleH*0.84}, 0.9 ${scaleH*0.95}" fill="none" stroke="${color}" stroke-width="0.62" stroke-linecap="round"/>
+          <circle cx="7.0" cy="${scaleH*0.24}" r="0.58" fill="${color}"/>
+          <circle cx="7.0" cy="${scaleH*0.48}" r="0.58" fill="${color}"/>
         </g>`;
       }
       if (clef === "alto" || clef === "mezzo") {
-        const shift = clef === "mezzo" ? -h * 0.25 : 0;
-        return `<g transform="translate(${x},${y + shift})">
-          <line x1="1.1" y1="${h*0.04}" x2="1.1" y2="${h*0.96}" stroke="${color}" stroke-width="0.8"/>
-          <line x1="2.2" y1="${h*0.04}" x2="2.2" y2="${h*0.96}" stroke="${color}" stroke-width="0.4"/>
-          <path d="M2.2 ${h*0.5} C4.6 ${h*0.18}, 6.3 ${h*0.32}, 4.3 ${h*0.5} C6.3 ${h*0.68}, 4.6 ${h*0.82}, 2.2 ${h*0.5}" fill="none" stroke="${color}" stroke-width="0.58"/>
+        const shift = clef === "mezzo" ? -scaleH * 0.22 : 0;
+        return `<g transform="translate(${x},${yOffset + shift})">
+          <line x1="1.1" y1="${scaleH*0.04}" x2="1.1" y2="${scaleH*0.96}" stroke="${color}" stroke-width="0.8"/>
+          <line x1="2.2" y1="${scaleH*0.04}" x2="2.2" y2="${scaleH*0.96}" stroke="${color}" stroke-width="0.4"/>
+          <path d="M2.2 ${scaleH*0.5} C4.6 ${scaleH*0.18}, 6.3 ${scaleH*0.32}, 4.3 ${scaleH*0.5} C6.3 ${scaleH*0.68}, 4.6 ${scaleH*0.82}, 2.2 ${scaleH*0.5}" fill="none" stroke="${color}" stroke-width="0.58"/>
         </g>`;
       }
       if (clef === "perc") {
-        return `<g transform="translate(${x},${y})">
-          <rect x="1.5" y="${h*0.2}" width="1.1" height="${h*0.6}" fill="${color}"/>
-          <rect x="4.1" y="${h*0.2}" width="1.1" height="${h*0.6}" fill="${color}"/>
+        return `<g transform="translate(${x},${yOffset})">
+          <rect x="1.5" y="${scaleH*0.2}" width="1.1" height="${scaleH*0.6}" fill="${color}"/>
+          <rect x="4.1" y="${scaleH*0.2}" width="1.1" height="${scaleH*0.6}" fill="${color}"/>
         </g>`;
       }
-      return `<g transform="translate(${x},${y})">
-        <path d="M3.4 ${h*1.08} C5.3 ${h*0.96}, 5.5 ${h*0.55}, 3.2 ${h*0.22} C2.0 ${h*0.04}, 3.6 ${h*-0.14}, 4.3 ${h*0.06} C5.0 ${h*0.26}, 2.1 ${h*0.55}, 2.2 ${h*0.78} C2.3 ${h*0.96}, 4.6 ${h*0.92}, 4.7 ${h*0.72} C4.8 ${h*0.58}, 3.4 ${h*0.54}, 3.0 ${h*0.64}" fill="none" stroke="${color}" stroke-width="0.6" stroke-linecap="round"/>
+      return `<g transform="translate(${x},${yOffset})">
+        <path d="M3.4 ${scaleH*1.04} C5.3 ${scaleH*0.94}, 5.5 ${scaleH*0.55}, 3.2 ${scaleH*0.22} C2.0 ${scaleH*0.05}, 3.6 ${scaleH*-0.10}, 4.3 ${scaleH*0.08} C5.0 ${scaleH*0.26}, 2.1 ${scaleH*0.55}, 2.2 ${scaleH*0.78} C2.3 ${scaleH*0.94}, 4.6 ${scaleH*0.90}, 4.7 ${scaleH*0.72} C4.8 ${scaleH*0.58}, 3.4 ${scaleH*0.54}, 3.0 ${scaleH*0.64}" fill="none" stroke="${color}" stroke-width="0.6" stroke-linecap="round"/>
       </g>`;
     }
 
@@ -937,11 +869,24 @@
       if (n === 0) return "";
       const isSharp = n > 0;
       const count = Math.abs(n);
-      const glyph = isSharp ? "♯" : "♭";
       const offsets = isSharp ? [0, 0.35, -0.1, 0.25] : [0.5, 0.15, 0.6, 0.25];
       let out = "";
       for (let i = 0; i < count; i++) {
-        out += `<text x="${x + i * 2.1}" y="${y + h * (0.28 + offsets[i])}" font-size="${h * 0.48}" fill="${color}">${glyph}</text>`;
+        const gx = x + i * 2.2;
+        const gy = y + h * (0.28 + offsets[i]);
+        if (isSharp) {
+          out += `<g transform="translate(${gx},${gy})" stroke="${color}" stroke-linecap="round">
+            <line x1="0.45" y1="-1.8" x2="0.45" y2="1.8" stroke-width="0.28"/>
+            <line x1="1.15" y1="-1.95" x2="1.15" y2="1.65" stroke-width="0.28"/>
+            <line x1="0.1" y1="-0.5" x2="1.5" y2="-0.85" stroke-width="0.48"/>
+            <line x1="0.1" y1="0.8" x2="1.5" y2="0.45" stroke-width="0.48"/>
+          </g>`;
+        } else {
+          out += `<g transform="translate(${gx},${gy})" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="0.35" y1="-2.3" x2="0.35" y2="0.95" stroke-width="0.32"/>
+            <path d="M0.35 0.15 C1.35 -0.35, 1.55 0.45, 0.35 0.95" stroke-width="0.34"/>
+          </g>`;
+        }
       }
       return out;
     }
@@ -964,13 +909,15 @@
       return { show: false, title: "", sub: "" };
     }
 
-    function buildSheetColumnSvg(pageNumber, heightMm, xOffsetMm, spanWidthMm, isTab) {
+    function buildSheetColumnSvg(pageNumber, heightMm, xOffsetMm, spanWidthMm, isTab, twoUpSide) {
       const header = getHeaderForPage(pageNumber);
       const clef = $("clef").value;
       const lines = isTab ? 6 : 5;
       const staffH = parseFloat($("staffHeight").value);
       const gap = parseFloat($("staffGap").value);
-      const top = parseFloat($("marginTop").value) + (header.show ? 10 : 0);
+      const baseTop = parseFloat($("marginTop").value);
+      const headerSlot = 11.5;
+      const top = baseTop + headerSlot;
       const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 8 : 0);
       const color = $("lineColor").value;
       const strokeW = parseFloat($("lineWeight").value);
@@ -987,10 +934,10 @@
       const parts = [];
       if (header.show) {
         if (header.title) {
-          parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${parseFloat($("marginTop").value)}" text-anchor="middle" font-size="4.4" font-weight="700" fill="${color}">${escapeXml(header.title)}</text>`);
+          parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${baseTop + 1.5}" text-anchor="middle" font-size="4.4" font-weight="700" fill="${color}">${escapeXml(header.title)}</text>`);
         }
         if (header.sub) {
-          parts.push(`<text x="${rightX}" y="${parseFloat($("marginTop").value) + 4}" text-anchor="end" font-size="2.6" fill="#555">${escapeXml(header.sub)}</text>`);
+          parts.push(`<text x="${rightX}" y="${baseTop + 5.2}" text-anchor="end" font-size="2.55" fill="${color}" fill-opacity="0.72">${escapeXml(header.sub)}</text>`);
         }
       }
 
@@ -998,14 +945,16 @@
       const repeatClef = $("clefRepeat").value === "all";
       const measureMode = $("measureNums").value;
       const keyVal = $("keySig").value;
-      const keyWidth = Math.abs(parseInt(keyVal, 10) || 0) * 2.1;
-      const timeSig = $("showTimeSig").checked ? $("timeSig").value : "";
+      const keyWidth = Math.abs(parseInt(keyVal, 10) || 0) * 2.2;
+      const timeSigScope = $("timeSigScope").value;
+      const showTsHere = $("showTimeSig").checked && (timeSigScope === "sheet" || pageNumber === 1);
+      const timeSig = showTsHere ? $("timeSig").value : "";
 
       let barCounter = 1;
       for (let s = 0; s < sysCount; s++) {
         const y0 = top + s * step;
         if ($("chordStrip").checked) {
-          parts.push(`<rect x="${leftX}" y="${y0 - 5.5}" width="${w}" height="4.5" fill="none" stroke="${color}" stroke-width="${strokeW * 0.65}" stroke-dasharray="1.2,1.2"/>`);
+          parts.push(`<rect x="${leftX}" y="${y0 - 5.2}" width="${w}" height="4.2" fill="none" stroke="${color}" stroke-opacity="0.78" stroke-width="${strokeW * 0.45}" stroke-dasharray="1.1,1.1"/>`);
         }
         for (let st = 0; st < stavesInSys; st++) {
           const sy = y0 + st * (staffH + gap * 0.45);
@@ -1024,7 +973,7 @@
 
           if (!isTab && s === 0 && timeSig) {
             const [num, den] = timeSig.split("/");
-            const tx = leftX + 9.2 + keyWidth;
+            const tx = leftX + 9.4 + keyWidth;
             parts.push(`<text x="${tx}" y="${sy + staffH * 0.44}" text-anchor="middle" font-size="${staffH * 0.46}" font-weight="700" fill="${color}">${num}</text>`);
             parts.push(`<text x="${tx}" y="${sy + staffH * 0.90}" text-anchor="middle" font-size="${staffH * 0.46}" font-weight="700" fill="${color}">${den}</text>`);
           }
@@ -1041,27 +990,31 @@
           }
         }
 
+        const numY = $("chordStrip").checked ? y0 - 6.2 : y0 - 1.8;
         if (measureMode === "system" && bars > 0) {
-          parts.push(`<text x="${leftX}" y="${y0 - 1.2}" font-size="2.3" fill="#64748b">${barCounter}</text>`);
+          parts.push(`<text x="${leftX}" y="${numY}" font-size="2.2" fill="${color}" fill-opacity="0.65">${barCounter}</text>`);
         } else if (measureMode === "all" && bars > 0) {
           for (let b = 0; b < bars; b++) {
             const bx = leftX + (w * b) / bars + 0.8;
-            parts.push(`<text x="${bx}" y="${y0 - 1.2}" font-size="2.1" fill="#64748b">${barCounter + b}</text>`);
+            parts.push(`<text x="${bx}" y="${numY}" font-size="2.0" fill="${color}" fill-opacity="0.65">${barCounter + b}</text>`);
           }
         }
         if (bars > 0) barCounter += bars;
 
         if ($("braces").checked && stavesInSys > 1) {
-          parts.push(`<line x1="${leftX - 1.4}" y1="${y0}" x2="${leftX - 1.4}" y2="${y0 + sysHeight}" stroke="${color}" stroke-width="${strokeW * 1.4}"/>`);
+          parts.push(`<line x1="${leftX - 1.4}" y1="${y0}" x2="${leftX - 1.4}" y2="${y0 + sysHeight}" stroke="${color}" stroke-width="${strokeW * 1.3}"/>`);
         }
         if ($("lyricsLine").checked) {
           const ly = y0 + sysHeight + 3.0;
-          parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="#94a3b8" stroke-width="0.35" stroke-dasharray="2,2"/>`);
+          parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="${color}" stroke-opacity="0.62" stroke-width="${strokeW * 0.42}" stroke-dasharray="1.3,1.3"/>`);
         }
       }
 
       if ($("pageNums").checked) {
-        parts.push(`<text x="${rightX}" y="${heightMm - 4.8}" text-anchor="end" font-size="3.0" fill="#555">${pageNumber}</text>`);
+        const isLeft2Up = twoUpSide === "left";
+        const px = isLeft2Up ? leftX : rightX;
+        const anchor = isLeft2Up ? "start" : "end";
+        parts.push(`<text x="${px}" y="${heightMm - 4.8}" text-anchor="${anchor}" font-size="3.0" fill="${color}" fill-opacity="0.72">${pageNumber}</text>`);
       }
       return parts.join("");
     }
@@ -1071,20 +1024,22 @@
       const twoUp = $("twoUp").checked;
       const gutter = twoUp ? parseFloat($("gutter").value) : 0;
       const isTab = state.cat === "tab";
+      const color = $("lineColor").value;
+      const strokeW = parseFloat($("lineWeight").value);
 
       let inner = "";
       if (twoUp) {
         const half = (wMm - gutter) / 2;
-        inner += buildSheetColumnSvg(sheetIndex * 2 - 1, hMm, 0, half, isTab);
-        inner += buildSheetColumnSvg(sheetIndex * 2, hMm, half + gutter, half, isTab);
+        inner += buildSheetColumnSvg(sheetIndex * 2 - 1, hMm, 0, half, isTab, "left");
+        inner += buildSheetColumnSvg(sheetIndex * 2, hMm, half + gutter, half, isTab, "right");
         if ($("foldLine").checked) {
-          inner += `<line x1="${half + gutter / 2}" y1="4" x2="${half + gutter / 2}" y2="${hMm - 4}" stroke="#64748b" stroke-width="0.4" stroke-dasharray="2,2"/>`;
+          inner += `<line x1="${half + gutter / 2}" y1="4" x2="${half + gutter / 2}" y2="${hMm - 4}" stroke="${color}" stroke-opacity="0.55" stroke-width="${strokeW * 0.45}" stroke-dasharray="1.1,1.1"/>`;
         }
       } else {
-        inner += buildSheetColumnSvg(sheetIndex, hMm, 0, wMm, isTab);
+        inner += buildSheetColumnSvg(sheetIndex, hMm, 0, wMm, isTab, "single");
       }
 
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm"><rect width="${wMm}" height="${hMm}" fill="#ffffff"/>${inner}</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm" font-family="Helvetica, Arial, sans-serif"><rect width="${wMm}" height="${hMm}" fill="#ffffff"/>${inner}</svg>`;
     }
 
     function computeDisplaySize(wMm, hMm) {
@@ -1190,25 +1145,23 @@
       });
     }
 
-    // A-2 / B 상호 배타 처리
     $("allPagesSameOn").addEventListener("change", () => {
-      if ($("allPagesSameOn").checked) {
-        $("otherTitleOn").checked = false;
-      }
+      if ($("allPagesSameOn").checked) $("otherTitleOn").checked = false;
       updateAll();
     });
 
     $("otherTitleOn").addEventListener("change", () => {
-      if ($("otherTitleOn").checked) {
-        $("allPagesSameOn").checked = false;
-      }
+      if ($("otherTitleOn").checked) $("allPagesSameOn").checked = false;
       updateAll();
     });
 
-    // 일반 입력 이벤트
     document.querySelectorAll("input, select").forEach((el) => {
       if (["allPagesSameOn", "otherTitleOn", "loadPresetInput"].includes(el.id)) return;
-      if (el.id !== "lineColor") el.addEventListener("input", () => updateAll());
+      if (el.id === "lineColor") {
+        el.addEventListener("input", () => { syncColorSwatches(); updateAll(); });
+      } else {
+        el.addEventListener("input", () => updateAll());
+      }
       el.addEventListener("change", () => updateAll());
     });
 
@@ -1220,7 +1173,6 @@
       });
     });
 
-    // Sheets 스테퍼 버튼
     $("sheetsMinus").onclick = () => {
       const v = Math.max(1, (parseInt($("pages").value, 10) || 1) - 1);
       $("pages").value = String(v);
@@ -1232,7 +1184,6 @@
       updateAll();
     };
 
-    // Save / Load Preset (.json)
     $("savePresetBtn").onclick = () => {
       const data = JSON.stringify(collectSettings(), null, 2);
       const blob = new Blob([data], { type: "application/json" });
@@ -1263,15 +1214,17 @@
       e.target.value = "";
     });
 
-    // SVG 전체 시트 ZIP 다운로드
     $("dlSvgZipBtn").onclick = async () => {
       const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      const paper = $("paperSize").value;
+      const mode = $("twoUp").checked ? "2up" : "1up";
+      const slug = state.preset.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
       if (typeof JSZip === "undefined") {
-        // CDN 차단 등 예외 시 단일 파일로 폴백
         const blob = new Blob([renderSvg(1)], { type: "image/svg+xml;charset=utf-8" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "sheet-1.svg";
+        a.download = `sheet-${slug}-${paper}-01.svg`;
         a.click();
         URL.revokeObjectURL(a.href);
         return;
@@ -1284,7 +1237,7 @@
       const content = await zip.generateAsync({ type: "blob" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(content);
-      a.download = "sheet-music-svgs.zip";
+      a.download = `sheet-${slug}-${paper}-${mode}.zip`;
       a.click();
       URL.revokeObjectURL(a.href);
       $("statusBadge").textContent = `ZIP exported (${sheets})`;
@@ -1293,8 +1246,7 @@
     $("zoomFit").onclick = () => { state.zoomMode = "fit"; updateAll(false); };
     $("zoom100").onclick = () => { state.zoomMode = "100"; updateAll(false); };
     $("zoom125").onclick = () => { state.zoomMode = "125"; updateAll(false); };
-    $("printBtn").onclick = () => window.print();
-    $("dlPdfBtn").onclick = () => window.print();
+    $("printPdfBtn").onclick = () => window.print();
 
     $("resetBtn").onclick = () => {
       localStorage.removeItem(STORAGE_KEY);
@@ -1303,7 +1255,6 @@
 
     new ResizeObserver(() => updateAll(false)).observe($("canvasScroll"));
 
-    // 초기 로드: 저장된 세팅이 있으면 복원
     renderCategoryButtons();
     try {
       const saved = localStorage.getItem(STORAGE_KEY);

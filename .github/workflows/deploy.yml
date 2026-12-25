@@ -1,0 +1,35 @@
+name: Build and Deploy micro-sheet-tools
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate SEO pages, sitemap.xml, and robots.txt
+        run: python generate_pages.py
+
+      - name: Prepare dist directory
+        run: |
+          mkdir -p dist/pages
+          cp index.html dist/
+          cp sitemap.xml dist/
+          cp robots.txt dist/
+          cp -r pages/* dist/pages/
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

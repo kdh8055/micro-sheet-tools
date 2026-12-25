@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blank Sheet Music &amp; TAB Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <style id="printPageStyle">@page { size: 297mm 210mm; margin: 0; }</style>
   <style>
     :root {
       --bg: #0c0e17;
@@ -15,8 +17,9 @@
       --accent: #6366f1;
       --accent-soft: rgba(99, 102, 241, 0.2);
       --accent-2: #8b5cf6;
+      --danger: #f87171;
       --gumroad: #c084fc;
-      --sidebar-w: 410px;
+      --sidebar-w: 414px;
     }
 
     * { box-sizing: border-box; }
@@ -48,12 +51,18 @@
 
     .sidebar-head {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px 7px;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 12px 8px;
       border-bottom: 1px solid var(--line);
       flex-shrink: 0;
+    }
+
+    .head-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .sidebar-head h1 {
@@ -67,6 +76,40 @@
       margin: 2px 0 0;
       font-size: 10.5px;
       color: var(--muted);
+    }
+
+    .preset-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-preset {
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid #4f46e5;
+      color: #c7d2fe;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      border-radius: 6px;
+    }
+
+    .btn-preset:hover {
+      background: rgba(99, 102, 241, 0.28);
+    }
+
+    .btn-reset {
+      width: auto;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-reset:hover {
+      background: rgba(248, 113, 113, 0.2);
     }
 
     .sidebar-body {
@@ -193,6 +236,63 @@
 
     .check input { width: auto; margin: 0; accent-color: var(--accent); }
 
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-block {
+      background: rgba(15, 19, 32, 0.55);
+      border: 1px solid rgba(43, 52, 82, 0.7);
+      border-radius: 6px;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 26px 1fr 26px;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .stepper button {
+      padding: 3px 0;
+      font-size: 13px;
+      line-height: 1;
+      background: #222a42;
+      border-color: #465480;
+      color: #e0e7ff;
+    }
+
+    .stepper button:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .stepper input[type="number"] {
+      text-align: center;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .stepper input[type="number"]::-webkit-outer-spin-button,
+    .stepper input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
     .range-row {
       display: flex;
       justify-content: space-between;
@@ -237,15 +337,6 @@
       outline-offset: 1px;
     }
 
-    .custom-box {
-      margin-top: 4px;
-      padding-top: 4px;
-      border-top: 1px dashed var(--line);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
     .sidebar-foot {
       flex-shrink: 0;
       padding: 7px 12px 9px;
@@ -273,28 +364,29 @@
       font-size: 11.5px;
     }
 
-    .gumroad-bar {
+    /* 검로드 풀와이드 클릭 버튼 */
+    .gumroad-cta {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 8px;
-      padding: 5px 8px;
-      border-radius: 7px;
-      background: linear-gradient(90deg, #1f1738, #2b1a4d);
-      border: 1px solid #7e22ce;
-      font-size: 10.5px;
-      color: #f3e8ff;
-    }
-
-    .gumroad-bar a {
-      background: var(--gumroad);
-      color: #160929;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+      color: #160721;
       text-decoration: none;
       font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 5px;
-      white-space: nowrap;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+      font-size: 12px;
+      letter-spacing: -0.01em;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.38);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .gumroad-cta:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
     }
 
     .workspace {
@@ -421,18 +513,49 @@
       }
     }
 
+    /* 인쇄/PDF 전용: 인라인 px 크기 무시하고 exact mm로 출력 + 마지막 빈 페이지 제거 */
     @media print {
-      html, body, .app, .workspace, .canvas-scroll, .sheet-stage {
-        height: auto !important;
-        width: auto !important;
-        overflow: visible !important;
-        padding: 0 !important;
+      html, body {
         margin: 0 !important;
+        padding: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      .app, .workspace, .canvas-scroll, .sheet-stage {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
         background: #fff !important;
       }
-      .sidebar, .toolbar { display: none !important; }
-      .sheet-frame { box-shadow: none !important; page-break-after: always; }
-      .sheet-frame:last-child { page-break-after: auto; }
+      .sidebar, .toolbar {
+        display: none !important;
+      }
+      .sheet-frame {
+        width: var(--print-w, 297mm) !important;
+        height: var(--print-h, 210mm) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .sheet-frame:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .sheet-frame svg {
+        width: 100% !important;
+        height: 100% !important;
+        display: block !important;
+      }
     }
   </style>
 </head>
@@ -440,11 +563,18 @@
   <div class="app">
     <aside class="sidebar">
       <div class="sidebar-head">
-        <div>
-          <h1>Blank Sheet Music &amp; TAB Generator</h1>
-          <p>Exact-pt SVG/PDF · 2-up half-fold · 4K fit</p>
+        <div class="head-top">
+          <div>
+            <h1>Blank Sheet Music &amp; TAB Generator</h1>
+            <p>Exact-pt SVG/PDF · 2-up half-fold · 4K fit</p>
+          </div>
+          <button id="resetBtn" class="btn-reset" type="button">Reset</button>
         </div>
-        <button id="resetBtn" class="btn-ghost" type="button">Reset</button>
+        <div class="preset-actions">
+          <button id="savePresetBtn" class="btn-preset" type="button">Save Preset (.json)</button>
+          <button id="loadPresetBtn" class="btn-preset" type="button">Load Preset</button>
+          <input id="loadPresetInput" type="file" accept="application/json,.json" hidden />
+        </div>
       </div>
 
       <div class="sidebar-body">
@@ -455,9 +585,9 @@
           <div id="presetButtons" class="grid-3"></div>
         </div>
 
-        <!-- 2. Notation (확장 옵션 모두 한 화면 2행 압축) -->
+        <!-- 2. Notation -->
         <div class="card">
-          <div class="card-title">Notation (Default)</div>
+          <div class="card-title">Notation</div>
           <div class="grid-4" style="margin-bottom:4px;">
             <label class="field">Clef
               <select id="clef">
@@ -526,49 +656,37 @@
           </div>
         </div>
 
-        <!-- 3. Title / Composer (독립 카드) -->
+        <!-- 3. Title & Composer (A-1 / A-2 / B 구조) -->
         <div class="card">
-          <div class="card-title">
-            <span>Title &amp; Composer</span>
-            <select id="titleScope" style="width:auto; padding:1px 5px; font-size:9.8px;">
-              <option value="first" selected>Page 1 only</option>
-              <option value="all">All pages</option>
-              <option value="none">Hide all</option>
-            </select>
-          </div>
-          <div class="grid-2" style="margin-bottom:4px;">
-            <input id="titleInput" type="text" value="TITLE HERE" placeholder="Song title" />
-            <input id="composerInput" type="text" value="Composer / Subtitle" placeholder="Composer / subtitle" />
-          </div>
-          <div class="custom-box">
-            <div class="grid-2" style="align-items:center;">
-              <label class="check">
-                <input id="pageOverrideToggle" type="checkbox" />
-                <span>Custom Page <strong id="overridePageNum">1</strong></span>
-              </label>
-              <button id="clearOverrideBtn" class="btn-ghost" type="button" style="width:100%;">Reset This Page</button>
+          <div class="card-title">Title &amp; Composer</div>
+          <div class="title-group">
+            <div class="title-block">
+              <div class="title-block-head">
+                <label class="check"><input id="firstTitleOn" type="checkbox" checked /> <strong>A-1. First Page</strong></label>
+                <label class="check"><input id="allPagesSameOn" type="checkbox" /> <span>A-2. Apply to All Pages</span></label>
+              </div>
+              <div class="grid-2">
+                <input id="firstTitle" type="text" value="Nocturne in C Minor" placeholder="First page title" />
+                <input id="firstSub" type="text" value="F. Chopin · Op. posth." placeholder="Composer / subtitle" />
+              </div>
             </div>
-            <div class="grid-2">
-              <input id="pageTitleInput" type="text" placeholder="This page title" />
-              <select id="pageClefInput">
-                <option value="">Default clef</option>
-                <option value="treble">Treble (G)</option>
-                <option value="bass">Bass (F)</option>
-                <option value="alto">Alto (C)</option>
-                <option value="mezzo">Mezzo</option>
-                <option value="perc">Perc</option>
-                <option value="none">None</option>
-              </select>
+
+            <div class="title-block">
+              <div class="title-block-head">
+                <label class="check"><input id="otherTitleOn" type="checkbox" /> <strong>B. Other Pages (p.2+)</strong></label>
+                <span style="font-size:9.5px; color:var(--muted);">Auto-off A-2</span>
+              </div>
+              <div class="grid-2">
+                <input id="otherTitle" type="text" placeholder="Running header title" />
+                <input id="otherSub" type="text" placeholder="Composer / subtitle" />
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 4. Page & Layout -->
         <div class="card">
-          <div class="card-title">
-            <span>Page &amp; Layout</span>
-            <span id="overrideCount" style="color:#a5b4fc; text-transform:none;">0 custom</span>
-          </div>
+          <div class="card-title">Page &amp; Layout</div>
           <div class="grid-3" style="margin-bottom:4px;">
             <label class="field">Paper
               <select id="paperSize">
@@ -584,7 +702,11 @@
               </select>
             </label>
             <label class="field">Sheets
-              <input id="pages" type="number" min="1" max="20" value="1" />
+              <div class="stepper">
+                <button id="sheetsMinus" type="button" aria-label="Decrease sheets">&minus;</button>
+                <input id="pages" type="number" min="1" max="20" value="1" />
+                <button id="sheetsPlus" type="button" aria-label="Increase sheets">+</button>
+              </div>
             </label>
           </div>
           <div class="check-row">
@@ -651,15 +773,14 @@
       </div>
 
       <div class="sidebar-foot">
-        <button id="dlSvgBtn" class="btn-primary" type="button">Download SVG (Current Sheet)</button>
+        <button id="dlSvgZipBtn" class="btn-primary" type="button">Download SVG (All Sheets ZIP)</button>
         <div class="grid-2">
           <button id="dlPdfBtn" class="btn-ghost" style="width:100%; padding:6px; border-color:#4c567a;" type="button">Vector PDF</button>
           <button id="printBtn" class="btn-print" type="button">Print Now</button>
         </div>
-        <div class="gumroad-bar">
-          <span>30+ Ready AI/SVG Pack</span>
-          <a href="https://gumroad.com" target="_blank" rel="noopener">Get Pack ($4.99)</a>
-        </div>
+        <a class="gumroad-cta" href="https://gumroad.com" target="_blank" rel="noopener">
+          30+ Ready-to-Print AI &amp; SVG Pack · $4.99 &rarr;
+        </a>
       </div>
     </aside>
 
@@ -667,15 +788,13 @@
       <div class="toolbar">
         <div class="meta-group">
           <div id="metaLabel" class="meta">A4 · 297 × 210 mm</div>
-          <span id="pageModeBadge" class="badge">Shared template</span>
+          <span id="statusBadge" class="badge">Auto-saved</span>
         </div>
         <div class="zoom-controls">
           <button id="zoomFit" class="active" type="button">Fit</button>
           <button id="zoom100" type="button">100%</button>
           <button id="zoom125" type="button">125%</button>
-          <button id="prevPage" type="button">&larr;</button>
-          <span id="pageLabel" style="font-size:11px; color:var(--muted); min-width:86px; text-align:center;">Sheet 1 · p.1–2</span>
-          <button id="nextPage" type="button">&rarr;</button>
+          <span id="pageLabel" style="font-size:11px; color:var(--muted); min-width:86px; text-align:center;">1 sheet · 2 pages</span>
         </div>
       </div>
 
@@ -686,6 +805,8 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "micro_sheet_tools_preset_v1";
+
     const PAPER_MM = {
       A4: [210, 297],
       Letter: [215.9, 279.4],
@@ -700,21 +821,70 @@
       ensemble: { label: "Ensemble", items: ["Brass Trio", "Quartet", "Quintet"] }
     };
 
+    const FIELD_IDS = [
+      "clef", "timeSig", "barsPerSys", "keySig", "clefRepeat", "measureNums",
+      "firstTitleOn", "allPagesSameOn", "firstTitle", "firstSub",
+      "otherTitleOn", "otherTitle", "otherSub",
+      "paperSize", "orientation", "pages", "twoUp", "foldLine", "pageNums", "chordStrip", "gutter",
+      "lyricsLine", "braces", "connectLine", "showTimeSig",
+      "staffHeight", "staffGap", "marginLR", "marginTop", "marginBot",
+      "lineWeight", "lineColor"
+    ];
+
     const state = {
       cat: "single",
       preset: "1 staff",
-      zoomMode: "fit",
-      currentSheet: 1,
-      pageOverrides: {} // { [pageNum]: { title: string, clef: string } }
+      zoomMode: "fit"
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function collectSettings() {
+      const fields = {};
+      FIELD_IDS.forEach((id) => {
+        const el = $(id);
+        fields[id] = el.type === "checkbox" ? el.checked : el.value;
+      });
+      return { cat: state.cat, preset: state.preset, fields };
+    }
+
+    function applySettings(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.cat && CATEGORIES[data.cat]) state.cat = data.cat;
+      if (data.preset) state.preset = data.preset;
+      if (data.fields && typeof data.fields === "object") {
+        FIELD_IDS.forEach((id) => {
+          if (!(id in data.fields)) return;
+          const el = $(id);
+          if (el.type === "checkbox") el.checked = Boolean(data.fields[id]);
+          else el.value = data.fields[id];
+        });
+      }
+      renderCategoryButtons();
+      syncColorSwatches();
+      updateAll(false);
+    }
+
+    function autoSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectSettings()));
+        $("statusBadge").textContent = "Auto-saved";
+      } catch (e) {
+        $("statusBadge").textContent = "Local save skipped";
+      }
+    }
 
     function getPageDimsMm() {
       const [w0, h0] = PAPER_MM[$("paperSize").value] || PAPER_MM.A4;
       return $("orientation").value === "landscape"
         ? [Math.max(w0, h0), Math.min(w0, h0)]
         : [Math.min(w0, h0), Math.max(w0, h0)];
+    }
+
+    function updatePrintPageStyle(wMm, hMm) {
+      $("printPageStyle").textContent = `@page { size: ${wMm}mm ${hMm}mm; margin: 0; }`;
+      document.documentElement.style.setProperty("--print-w", `${wMm}mm`);
+      document.documentElement.style.setProperty("--print-h", `${hMm}mm`);
     }
 
     function getStavesPerSystem() {
@@ -757,7 +927,6 @@
           <rect x="4.1" y="${h*0.2}" width="1.1" height="${h*0.6}" fill="${color}"/>
         </g>`;
       }
-      // Treble (G)
       return `<g transform="translate(${x},${y})">
         <path d="M3.4 ${h*1.08} C5.3 ${h*0.96}, 5.5 ${h*0.55}, 3.2 ${h*0.22} C2.0 ${h*0.04}, 3.6 ${h*-0.14}, 4.3 ${h*0.06} C5.0 ${h*0.26}, 2.1 ${h*0.55}, 2.2 ${h*0.78} C2.3 ${h*0.96}, 4.6 ${h*0.92}, 4.7 ${h*0.72} C4.8 ${h*0.58}, 3.4 ${h*0.54}, 3.0 ${h*0.64}" fill="none" stroke="${color}" stroke-width="0.6" stroke-linecap="round"/>
       </g>`;
@@ -777,18 +946,31 @@
       return out;
     }
 
-    function buildSheetColumnSvg(pageNumber, heightMm, xOffsetMm, spanWidthMm, isTab) {
-      const override = state.pageOverrides[pageNumber];
-      const clef = (override && override.clef) ? override.clef : $("clef").value;
-      const titleScope = $("titleScope").value;
-      const showHeader = (titleScope === "all") || (titleScope === "first" && pageNumber === 1) || (override && override.title);
-      const titleText = (override && override.title) ? override.title.trim() : $("titleInput").value.trim();
-      const composerText = $("composerInput").value.trim();
+    function getHeaderForPage(pageNumber) {
+      const firstOn = $("firstTitleOn").checked;
+      const allSame = $("allPagesSameOn").checked;
+      const otherOn = $("otherTitleOn").checked;
 
+      if (pageNumber === 1) {
+        if (!firstOn) return { show: false, title: "", sub: "" };
+        return { show: true, title: $("firstTitle").value.trim(), sub: $("firstSub").value.trim() };
+      }
+      if (otherOn) {
+        return { show: true, title: $("otherTitle").value.trim(), sub: $("otherSub").value.trim() };
+      }
+      if (allSame && firstOn) {
+        return { show: true, title: $("firstTitle").value.trim(), sub: $("firstSub").value.trim() };
+      }
+      return { show: false, title: "", sub: "" };
+    }
+
+    function buildSheetColumnSvg(pageNumber, heightMm, xOffsetMm, spanWidthMm, isTab) {
+      const header = getHeaderForPage(pageNumber);
+      const clef = $("clef").value;
       const lines = isTab ? 6 : 5;
       const staffH = parseFloat($("staffHeight").value);
       const gap = parseFloat($("staffGap").value);
-      const top = parseFloat($("marginTop").value) + (showHeader ? 10 : 0);
+      const top = parseFloat($("marginTop").value) + (header.show ? 10 : 0);
       const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 8 : 0);
       const color = $("lineColor").value;
       const strokeW = parseFloat($("lineWeight").value);
@@ -803,12 +985,12 @@
       const w = Math.max(20, rightX - leftX);
 
       const parts = [];
-      if (showHeader) {
-        if (titleText) {
-          parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${parseFloat($("marginTop").value)}" text-anchor="middle" font-size="4.4" font-weight="700" fill="${color}">${escapeXml(titleText)}</text>`);
+      if (header.show) {
+        if (header.title) {
+          parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${parseFloat($("marginTop").value)}" text-anchor="middle" font-size="4.4" font-weight="700" fill="${color}">${escapeXml(header.title)}</text>`);
         }
-        if (composerText) {
-          parts.push(`<text x="${rightX}" y="${parseFloat($("marginTop").value) + 4}" text-anchor="end" font-size="2.6" fill="#555">${escapeXml(composerText)}</text>`);
+        if (header.sub) {
+          parts.push(`<text x="${rightX}" y="${parseFloat($("marginTop").value) + 4}" text-anchor="end" font-size="2.6" fill="#555">${escapeXml(header.sub)}</text>`);
         }
       }
 
@@ -926,27 +1108,19 @@
       return { dispW: basePxW * scale, dispH: (basePxW * scale) / aspect };
     }
 
-    function getTargetPageNumber() {
-      return $("twoUp").checked ? (state.currentSheet * 2 - 1) : state.currentSheet;
+    function syncColorSwatches() {
+      const cur = $("lineColor").value.toLowerCase();
+      document.querySelectorAll("[data-color]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.color.toLowerCase() === cur);
+      });
     }
 
-    function syncOverrideControls() {
-      const p = getTargetPageNumber();
-      const ov = state.pageOverrides[p];
-      $("overridePageNum").textContent = String(p);
-      $("pageOverrideToggle").checked = Boolean(ov);
-      $("pageTitleInput").value = ov ? (ov.title || "") : "";
-      $("pageClefInput").value = ov ? (ov.clef || "") : "";
-
-      const count = Object.keys(state.pageOverrides).length;
-      $("overrideCount").textContent = `${count} custom`;
-      $("pageModeBadge").textContent = ov ? `Page ${p} custom` : "Shared template";
-    }
-
-    function updateAll() {
+    function updateAll(save = true) {
       const [wMm, hMm] = getPageDimsMm();
+      updatePrintPageStyle(wMm, hMm);
+
       const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
-      state.currentSheet = Math.min(state.currentSheet, sheets);
+      $("pages").value = String(sheets);
 
       $("gutterVal").textContent = `${$("gutter").value} mm`;
       $("staffHVal").textContent = `${$("staffHeight").value} mm`;
@@ -956,12 +1130,9 @@
       $("botVal").textContent = $("marginBot").value;
 
       const twoUp = $("twoUp").checked;
-      $("pageLabel").textContent = twoUp
-        ? `Sheet ${state.currentSheet} · p.${state.currentSheet * 2 - 1}–${state.currentSheet * 2}`
-        : `Sheet ${state.currentSheet} / ${sheets}`;
+      const totalPages = twoUp ? sheets * 2 : sheets;
+      $("pageLabel").textContent = `${sheets} ${sheets === 1 ? "sheet" : "sheets"} · ${totalPages} ${totalPages === 1 ? "page" : "pages"}`;
       $("metaLabel").textContent = `${$("paperSize").value} · ${wMm} × ${hMm} mm · ${twoUp ? "2-Up Half-Fold" : "Single"}`;
-
-      syncOverrideControls();
 
       const scrollEl = $("canvasScroll");
       scrollEl.classList.toggle("fit-mode", state.zoomMode === "fit");
@@ -982,6 +1153,8 @@
       $("zoomFit").classList.toggle("active", state.zoomMode === "fit");
       $("zoom100").classList.toggle("active", state.zoomMode === "100");
       $("zoom125").classList.toggle("active", state.zoomMode === "125");
+
+      if (save) autoSave();
     }
 
     function renderCategoryButtons() {
@@ -1017,71 +1190,128 @@
       });
     }
 
-    function saveCurrentOverrideFromInputs() {
-      const p = getTargetPageNumber();
-      if (!$("pageOverrideToggle").checked) {
-        delete state.pageOverrides[p];
-      } else {
-        state.pageOverrides[p] = {
-          title: $("pageTitleInput").value,
-          clef: $("pageClefInput").value
-        };
+    // A-2 / B 상호 배타 처리
+    $("allPagesSameOn").addEventListener("change", () => {
+      if ($("allPagesSameOn").checked) {
+        $("otherTitleOn").checked = false;
       }
       updateAll();
-    }
-
-    document.querySelectorAll("input, select").forEach((el) => {
-      if (["pageOverrideToggle", "pageTitleInput", "pageClefInput"].includes(el.id)) return;
-      if (el.id !== "lineColor") el.addEventListener("input", updateAll);
-      el.addEventListener("change", updateAll);
     });
 
-    $("pageOverrideToggle").addEventListener("change", saveCurrentOverrideFromInputs);
-    $("pageTitleInput").addEventListener("input", () => {
-      $("pageOverrideToggle").checked = true;
-      saveCurrentOverrideFromInputs();
-    });
-    $("pageClefInput").addEventListener("change", () => {
-      $("pageOverrideToggle").checked = true;
-      saveCurrentOverrideFromInputs();
-    });
-    $("clearOverrideBtn").addEventListener("click", () => {
-      delete state.pageOverrides[getTargetPageNumber()];
+    $("otherTitleOn").addEventListener("change", () => {
+      if ($("otherTitleOn").checked) {
+        $("allPagesSameOn").checked = false;
+      }
       updateAll();
+    });
+
+    // 일반 입력 이벤트
+    document.querySelectorAll("input, select").forEach((el) => {
+      if (["allPagesSameOn", "otherTitleOn", "loadPresetInput"].includes(el.id)) return;
+      if (el.id !== "lineColor") el.addEventListener("input", () => updateAll());
+      el.addEventListener("change", () => updateAll());
     });
 
     document.querySelectorAll("[data-color]").forEach((btn) => {
       btn.addEventListener("click", () => {
         $("lineColor").value = btn.dataset.color;
-        document.querySelectorAll("[data-color]").forEach((b) => b.classList.toggle("active", b === btn));
+        syncColorSwatches();
         updateAll();
       });
     });
 
-    $("zoomFit").onclick = () => { state.zoomMode = "fit"; updateAll(); };
-    $("zoom100").onclick = () => { state.zoomMode = "100"; updateAll(); };
-    $("zoom125").onclick = () => { state.zoomMode = "125"; updateAll(); };
-    $("prevPage").onclick = () => { if (state.currentSheet > 1) { state.currentSheet--; updateAll(); } };
-    $("nextPage").onclick = () => {
-      const maxS = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
-      if (state.currentSheet < maxS) { state.currentSheet++; updateAll(); }
+    // Sheets 스테퍼 버튼
+    $("sheetsMinus").onclick = () => {
+      const v = Math.max(1, (parseInt($("pages").value, 10) || 1) - 1);
+      $("pages").value = String(v);
+      updateAll();
     };
-    $("printBtn").onclick = () => window.print();
-    $("dlPdfBtn").onclick = () => window.print();
-    $("dlSvgBtn").onclick = () => {
-      const blob = new Blob([renderSvg(state.currentSheet)], { type: "image/svg+xml;charset=utf-8" });
+    $("sheetsPlus").onclick = () => {
+      const v = Math.min(20, (parseInt($("pages").value, 10) || 1) + 1);
+      $("pages").value = String(v);
+      updateAll();
+    };
+
+    // Save / Load Preset (.json)
+    $("savePresetBtn").onclick = () => {
+      const data = JSON.stringify(collectSettings(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `sheet-${state.currentSheet}.svg`;
+      a.download = "sheet-music-preset.json";
       a.click();
       URL.revokeObjectURL(a.href);
+      $("statusBadge").textContent = "Preset saved";
     };
-    $("resetBtn").onclick = () => location.reload();
 
-    new ResizeObserver(updateAll).observe($("canvasScroll"));
+    $("loadPresetBtn").onclick = () => $("loadPresetInput").click();
+    $("loadPresetInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          applySettings(parsed);
+          autoSave();
+          $("statusBadge").textContent = "Preset loaded";
+        } catch (err) {
+          alert("Invalid preset JSON file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
 
+    // SVG 전체 시트 ZIP 다운로드
+    $("dlSvgZipBtn").onclick = async () => {
+      const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      if (typeof JSZip === "undefined") {
+        // CDN 차단 등 예외 시 단일 파일로 폴백
+        const blob = new Blob([renderSvg(1)], { type: "image/svg+xml;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sheet-1.svg";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        return;
+      }
+
+      const zip = new JSZip();
+      for (let s = 1; s <= sheets; s++) {
+        zip.file(`sheet-${String(s).padStart(2, "0")}.svg`, renderSvg(s));
+      }
+      const content = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(content);
+      a.download = "sheet-music-svgs.zip";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      $("statusBadge").textContent = `ZIP exported (${sheets})`;
+    };
+
+    $("zoomFit").onclick = () => { state.zoomMode = "fit"; updateAll(false); };
+    $("zoom100").onclick = () => { state.zoomMode = "100"; updateAll(false); };
+    $("zoom125").onclick = () => { state.zoomMode = "125"; updateAll(false); };
+    $("printBtn").onclick = () => window.print();
+    $("dlPdfBtn").onclick = () => window.print();
+
+    $("resetBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    };
+
+    new ResizeObserver(() => updateAll(false)).observe($("canvasScroll"));
+
+    // 초기 로드: 저장된 세팅이 있으면 복원
     renderCategoryButtons();
-    updateAll();
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) applySettings(JSON.parse(saved));
+      else updateAll(false);
+    } catch (e) {
+      updateAll(false);
+    }
   </script>
 </body>
 </html>

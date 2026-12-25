@@ -896,11 +896,25 @@
       const glyph = BRAVURA_GLYPHS[keyMap[clef]];
       if (!glyph || !glyph.d) return "";
 
-      const targetH = Math.min(h * (glyph.maxScaleRatio || 1.4), h * 1.65);
+      const ratioByClef = {
+        treble: 1.45, // G-clef 꼬리 포함 비율
+        alto: 1.0,
+        bass: 0.92,
+        perc: 0.72
+      };
+      const maxMmByClef = {
+        treble: 14.5, // Staff Height 올려도 여기서 멈춤
+        alto: 11.5,
+        bass: 10.5,
+        perc: 8.0
+      };
+
+      const targetH = Math.min(h * (ratioByClef[clef] || 1.0), maxMmByClef[clef] || 12);
       const scale = targetH / (glyph.unitsPerEm * (glyph.spanEm || 1));
       const baselineY = y + h * glyph.baselineRatio;
       return `<g transform="translate(${x},${baselineY}) scale(${scale}, ${-scale})" fill="${color}"><path d="${glyph.d}"/></g>`;
     }
+
 
 
     const state = {

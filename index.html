@@ -7,7 +7,7 @@
   <!-- Note: Music symbol geometry/credits reference; glyph paths derived from Bravura (OFL 1.1). -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <style id="printPageStyle">@page { size: 210mm 297mm; margin: 0; }</style>
   <style>
@@ -609,10 +609,16 @@
                 <option value="2">2# (D)</option>
                 <option value="3">3# (A)</option>
                 <option value="4">4# (E)</option>
+                <option value="5">5# (B)</option>
+                <option value="6">6# (F#)</option>
+                <option value="7">7# (C#)</option>
                 <option value="-1">1b (F)</option>
                 <option value="-2">2b (Bb)</option>
                 <option value="-3">3b (Eb)</option>
                 <option value="-4">4b (Ab)</option>
+                <option value="-5">5b (Db)</option>
+                <option value="-6">6b (Gb)</option>
+                <option value="-7">7b (Cb)</option>
               </select>
             </label>
           </div>
@@ -749,15 +755,15 @@
               <input id="staffHeight" type="range" min="5" max="14" step="0.5" value="8" />
             </div>
             <div>
-              <div class="range-row"><span>Gap Staves</span><span id="gapVal">13.5 mm</span></div>
-              <input id="staffGap" type="range" min="4" max="24" step="0.5" value="13.5" />
+              <div class="range-row"><span>Gap Staves</span><span id="gapVal">17 mm</span></div>
+              <input id="staffGap" type="range" min="4" max="24" step="0.5" value="17" />
             </div>
           </div>
 
           <div class="grid-3" style="gap:5px; margin-bottom:5px;">
             <div>
-              <div class="range-row"><span>L/R</span><span id="lrVal">15</span></div>
-              <input id="marginLR" type="range" min="8" max="30" value="15" />
+              <div class="range-row"><span>L/R</span><span id="lrVal">16</span></div>
+              <input id="marginLR" type="range" min="8" max="30" value="16" />
             </div>
             <div>
               <div class="range-row"><span>Top</span><span id="topVal">20</span></div>
@@ -816,7 +822,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "micro_sheet_tools_preset_v2";
+    const STORAGE_KEY = "micro_sheet_tools_preset_v3";
 
     const PAPER_MM = {
       A4: [210, 297],
@@ -847,14 +853,13 @@
       "lineWeight", "lineColor"
     ];
 
-    // Bravura (OFL 1.1) — SVG C 명령어 순서(x1 y1 x2 y2 x y) 및 실제 글리프 높이(spanEm) 기준 스케일
+    // Bravura (OFL 1.1) authentic SMuFL vector outlines (unitsPerEm = 1000 = 4 staff spaces)
     const BRAVURA_GLYPHS = {
       gClef: {
         unitsPerEm: 1000,
-        spanEm: 1.76,
-        baselineRatio: 0.73,
-        ratioToStaff: 1.85,
-        maxMm: 15.2,
+        advanceEm: 0.671,
+        baselineRatio: 0.75, // G4 line (2nd from bottom)
+        scaleAdjust: 0.92,
         d:
           "M376 415 C374 427 376 428 382 434 C398 449 419 470 438 491 C522 583 572 702 572 815 C572 902 548 988 507 1048 C492 1070 466 1098 455 1098 C441 1098 410 1072 390 1050 C316 968 292 843 292 739 C292 681 299 616 306 575 C308 563 309 561 297 551 C233 498 164 437 112 373 C43 287 0 194 0 87 C0 -87 119 -252 364 -252 C387 -252 413 -250 433 -246 C444 -244 446 -243 448 -255 C460 -322 475 -409 475 -456 C475 -604 375 -622 316 -622 C262 -622 236 -606 236 -593 C236 -586 245 -583 268 -576 C299 -567 335 -540 335 -482 C335 -427 300 -380 239 -380 C172 -380 132 -433 132 -495 C132 -560 171 -658 322 -658 C389 -658 519 -628 519 -458 C519 -401 501 -306 490 -244 C488 -232 489 -233 503 -227 C604 -187 671 -102 671 11 C671 139 577 252 430 252 C404 252 404 252 401 270 Z " +
           "M470 943 C503 943 530 916 530 861 C530 792 497 728 419 650 C403 634 379 611 356 591 C349 585 345 586 343 599 C339 625 337 659 337 691 C337 847 409 943 470 943 Z " +
@@ -863,20 +868,18 @@
       },
       cClef: {
         unitsPerEm: 1000,
-        spanEm: 1.01,
-        baselineRatio: 0.5,
-        ratioToStaff: 1.02,
-        maxMm: 9.2,
+        advanceEm: 0.699,
+        baselineRatio: 0.5, // C4 middle line
+        scaleAdjust: 0.96,
         d:
           "M230 482 C230 496 223 503 209 503 L208 503 C194 503 187 496 187 482 L187 -482 C187 -496 194 -503 208 -503 L209 -503 C223 -503 230 -496 230 -482 L230 -44 C230 -36 235 -37 239 -38 C265 -45 307 -71 328 -184 C331 -200 337 -209 347 -209 C358 -209 363 -199 368 -182 C381 -138 404 -89 475 -89 C540 -89 558 -153 558 -284 C558 -415 535 -474 452 -474 C430 -474 410 -471 394 -466 C377 -461 367 -454 367 -447 C367 -442 383 -436 394 -432 C414 -425 434 -405 434 -367 C434 -323 405 -298 366 -298 C323 -298 289 -327 289 -380 C289 -443 344 -506 463 -506 C627 -506 699 -391 699 -287 C699 -149 623 -53 490 -53 C461 -53 442 -58 429 -62 C424 -64 418 -65 413 -65 C409 -65 404 -64 400 -61 C386 -52 364 -20 364 0 C364 20 386 52 400 61 C404 64 409 65 413 65 C418 65 424 64 429 62 C442 58 461 53 490 53 C623 53 699 149 699 287 C699 391 627 506 463 506 C344 506 289 443 289 380 C289 327 323 298 366 298 C405 298 434 323 434 367 C434 405 414 425 394 432 C383 436 367 442 367 447 C367 454 377 461 394 466 C410 471 430 474 452 474 C535 474 558 415 558 284 C558 153 540 89 475 89 C404 89 381 138 368 182 C363 199 358 209 347 209 C337 209 331 200 328 184 C307 71 265 45 239 38 C235 37 230 36 230 44 Z " +
           "M21 503 C7 503 0 496 0 482 L0 -482 C0 -496 7 -503 21 -503 L107 -503 C121 -503 128 -496 128 -482 L128 482 C128 496 121 503 107 503 Z"
       },
       fClef: {
         unitsPerEm: 1000,
-        spanEm: 0.90,
-        baselineRatio: 0.30,
-        ratioToStaff: 0.94,
-        maxMm: 8.6,
+        advanceEm: 0.684,
+        baselineRatio: 0.25, // F3 line (2nd from top)
+        scaleAdjust: 0.96,
         d:
           "M252 262 C78 262 0 135 0 39 C0 -41 42 -110 123 -110 C186 -110 229 -66 229 -4 C229 60 182 100 133 100 C106 100 96 93 83 93 C70 93 67 101 67 111 C67 151 127 224 229 224 C335 224 381 120 381 -37 C381 -140 359 -260 297 -356 C237 -449 134 -534 10 -605 C1 -610 -5 -615 -5 -623 C-5 -629 -1 -635 8 -635 C13 -635 19 -633 25 -630 C158 -565 286 -489 392 -375 C479 -281 531 -159 531 -28 C531 146 425 262 252 262 Z " +
           "M629 180 C598 180 574 156 574 125 C574 94 598 70 629 70 C660 70 684 94 684 125 C684 156 660 180 629 180 Z " +
@@ -884,13 +887,26 @@
       },
       percClef: {
         unitsPerEm: 1000,
-        spanEm: 0.50,
-        baselineRatio: 0.5,
-        ratioToStaff: 0.72,
-        maxMm: 6.8,
+        advanceEm: 0.382,
+        baselineRatio: 0.5, // Middle line
+        scaleAdjust: 0.96,
         d:
           "M160 -235 L160 235 C160 243 154 250 146 250 L14 250 C6 250 0 243 0 235 L0 -235 C0 -243 6 -250 14 -250 L146 -250 C154 -250 160 -243 160 -235 Z " +
           "M382 235 C382 243 376 250 368 250 L236 250 C228 250 222 243 222 235 L222 -235 C222 -243 228 -250 236 -250 L368 -250 C376 -250 382 -243 382 -235 Z"
+      }
+    };
+
+    // Standard musical staff-space positions (0 = top line, 4 = bottom line, -0.5 = space above top line)
+    const KEY_SIG_POSITIONS = {
+      sharp: {
+        treble: [0.0, 1.5, -0.5, 1.0, 2.5, 0.5, 2.0], // F C G(above!) D A E B
+        bass:   [1.0, 2.5,  0.5, 2.0, 3.5, 1.5, 3.0],
+        alto:   [0.5, 2.0,  0.0, 1.5, 3.0, 1.0, 2.5]
+      },
+      flat: {
+        treble: [2.0, 0.5, 2.5, 1.0, 3.0, 1.5, 3.5],  // B E A D G C F
+        bass:   [3.0, 1.5, 3.5, 2.0, 4.0, 2.5, 4.5],
+        alto:   [2.5, 1.0, 3.0, 1.5, 3.5, 2.0, 4.0]
       }
     };
 
@@ -968,15 +984,119 @@
       document.documentElement.style.setProperty("--print-h", `${hMm}mm`);
     }
 
-    function getStavesPerSystem() {
+    // Musical system blueprint: per-staff lines/clef + brace/bracket groups + piano barline spans
+    function getSystemSpec(userClef) {
       const p = state.preset;
-      if (p.endsWith("staves")) return parseInt(p, 10);
-      if (p === "1 staff") return 1;
-      if (p === "Piano Grand" || p === "Lead + Piano" || p === "Notes+TAB") return 2;
-      if (p === "4-Hand" || p === "Choir+Piano" || p === "Brass Trio") return 3;
-      if (p === "SATB" || p === "Quartet") return 4;
-      if (p === "SSATB" || p === "Quintet") return 5;
-      return 1;
+      const noClef = userClef === "none";
+      const pianoClef = (c) => (noClef ? "none" : c);
+
+      if (p === "1 staff") return { staves: [{ lines: 5, clef: userClef }], groups: [] };
+      if (p.endsWith("staves")) {
+        const n = parseInt(p, 10) || 2;
+        return {
+          staves: Array.from({ length: n }, () => ({ lines: 5, clef: userClef })),
+          groups: [{ type: "bracket", from: 0, to: n - 1, connectBars: false }]
+        };
+      }
+      if (p === "Piano Grand") {
+        return {
+          staves: [
+            { lines: 5, clef: pianoClef("treble") },
+            { lines: 5, clef: pianoClef("bass") }
+          ],
+          groups: [{ type: "brace", from: 0, to: 1, connectBars: true }]
+        };
+      }
+      if (p === "Lead + Piano") {
+        return {
+          staves: [
+            { lines: 5, clef: userClef },
+            { lines: 5, clef: pianoClef("treble") },
+            { lines: 5, clef: pianoClef("bass") }
+          ],
+          groups: [{ type: "brace", from: 1, to: 2, connectBars: true }]
+        };
+      }
+      if (p === "4-Hand") {
+        return {
+          staves: [
+            { lines: 5, clef: pianoClef("treble") },
+            { lines: 5, clef: pianoClef("bass") },
+            { lines: 5, clef: pianoClef("treble") },
+            { lines: 5, clef: pianoClef("bass") }
+          ],
+          groups: [
+            { type: "brace", from: 0, to: 1, connectBars: true },
+            { type: "brace", from: 2, to: 3, connectBars: true }
+          ]
+        };
+      }
+      if (p === "Guitar TAB") {
+        return { staves: [{ lines: 6, isTab: true, clef: "tab" }], groups: [] };
+      }
+      if (p === "Bass TAB") {
+        return { staves: [{ lines: 4, isTab: true, clef: "tab" }], groups: [] };
+      }
+      if (p === "Notes+TAB") {
+        return {
+          staves: [
+            { lines: 5, clef: userClef },
+            { lines: 6, isTab: true, clef: "tab" }
+          ],
+          groups: [{ type: "bracket", from: 0, to: 1, connectBars: false }]
+        };
+      }
+      if (p === "SATB") {
+        return {
+          staves: Array.from({ length: 4 }, (_, i) => ({
+            lines: 5,
+            clef: noClef ? "none" : (i === 3 && userClef === "treble" ? "bass" : userClef)
+          })),
+          groups: [{ type: "bracket", from: 0, to: 3, connectBars: false }]
+        };
+      }
+      if (p === "SSATB") {
+        return {
+          staves: Array.from({ length: 5 }, (_, i) => ({
+            lines: 5,
+            clef: noClef ? "none" : (i === 4 && userClef === "treble" ? "bass" : userClef)
+          })),
+          groups: [{ type: "bracket", from: 0, to: 4, connectBars: false }]
+        };
+      }
+      if (p === "Choir+Piano") {
+        return {
+          staves: [
+            { lines: 5, clef: userClef },
+            { lines: 5, clef: userClef },
+            { lines: 5, clef: pianoClef("treble") },
+            { lines: 5, clef: pianoClef("bass") }
+          ],
+          groups: [
+            { type: "bracket", from: 0, to: 1, connectBars: false },
+            { type: "brace", from: 2, to: 3, connectBars: true }
+          ]
+        };
+      }
+      if (p === "Brass Trio") {
+        return {
+          staves: Array.from({ length: 3 }, () => ({ lines: 5, clef: userClef })),
+          groups: [{ type: "bracket", from: 0, to: 2, connectBars: false }]
+        };
+      }
+      if (p === "Quartet") {
+        return {
+          staves: Array.from({ length: 4 }, () => ({ lines: 5, clef: userClef })),
+          groups: [{ type: "bracket", from: 0, to: 3, connectBars: false }]
+        };
+      }
+      if (p === "Quintet") {
+        return {
+          staves: Array.from({ length: 5 }, () => ({ lines: 5, clef: userClef })),
+          groups: [{ type: "bracket", from: 0, to: 4, connectBars: false }]
+        };
+      }
+      return { staves: [{ lines: 5, clef: userClef }], groups: [] };
     }
 
     function escapeXml(s) {
@@ -985,22 +1105,88 @@
       }[c]));
     }
 
-    // Staff Height에 비례하되, 참고 이미지 이상으로 커지지 않게 이중 클램프 적용
-    function renderClefSvg(clef, x, y, h, color) {
-      if (clef === "none") return "";
-      const keyMap = { treble: "gClef", alto: "cClef", bass: "fClef", perc: "percClef" };
-      const glyph = BRAVURA_GLYPHS[keyMap[clef]];
-      if (!glyph || !glyph.d) return "";
-
-      const baseRatio = glyph.ratioToStaff || 1.0;
-      const dampenedH = 8 + (h - 8) * 0.42;
-      const targetH = Math.min(h * baseRatio, dampenedH * baseRatio, glyph.maxMm || 14);
-      const scale = targetH / (glyph.unitsPerEm * (glyph.spanEm || 1));
-      const baselineY = y + h * glyph.baselineRatio;
-      return `<g transform="translate(${x},${baselineY}) scale(${scale}, ${-scale})" fill="${color}"><path d="${glyph.d}"/></g>`;
+    // Dampen symbol growth gently above 9mm staffHeight so clefs/keys/time never overpower large staves
+    function getEffectiveSymbolH(staffH) {
+      return staffH <= 9 ? staffH : 9 + (staffH - 9) * 0.45;
     }
 
-    // 세로 3-slice 조립식 Brace (피아노/다중 오선 중괄호)
+    function getClefRenderMetrics(clef, staffH) {
+      if (clef === "none") return { width: 0, scale: 0, glyph: null };
+      if (clef === "tab") {
+        const effH = getEffectiveSymbolH(staffH);
+        return { width: effH * 0.42, scale: 0, glyph: null, isTab: true };
+      }
+      const keyMap = { treble: "gClef", alto: "cClef", bass: "fClef", perc: "percClef" };
+      const glyph = BRAVURA_GLYPHS[keyMap[clef]];
+      if (!glyph) return { width: 0, scale: 0, glyph: null };
+      const effH = getEffectiveSymbolH(staffH);
+      const scale = (effH * (glyph.scaleAdjust || 1)) / glyph.unitsPerEm;
+      return { width: glyph.advanceEm * glyph.unitsPerEm * scale, scale, glyph };
+    }
+
+    function renderClefSvg(clef, x, y, staffH, color) {
+      if (clef === "none") return "";
+      if (clef === "tab") {
+        const effH = getEffectiveSymbolH(staffH);
+        const fs = effH * 0.30;
+        const cx = x + effH * 0.21;
+        return `<g fill="${color}" font-family="${escapeXml(FONT_STACKS.sans)}" font-weight="700" font-size="${fs.toFixed(2)}" text-anchor="middle">
+          <text x="${cx}" y="${(y + staffH * 0.28).toFixed(2)}">T</text>
+          <text x="${cx}" y="${(y + staffH * 0.59).toFixed(2)}">A</text>
+          <text x="${cx}" y="${(y + staffH * 0.90).toFixed(2)}">B</text>
+        </g>`;
+      }
+      const { scale, glyph } = getClefRenderMetrics(clef, staffH);
+      if (!glyph || !glyph.d) return "";
+      const baselineY = y + staffH * glyph.baselineRatio;
+      return `<g transform="translate(${x.toFixed(2)},${baselineY.toFixed(2)}) scale(${scale.toFixed(5)}, ${(-scale).toFixed(5)})" fill="${color}"><path d="${glyph.d}"/></g>`;
+    }
+
+    // Scaled vector key signature with exact musical pitch positions (incl. G5 above top line)
+    function renderKeySigSvg(keyVal, clef, x, y, staffH, color, tight) {
+      const n = parseInt(keyVal, 10) || 0;
+      if (n === 0 || clef === "perc" || clef === "tab" || clef === "none") return "";
+      const isSharp = n > 0;
+      const count = Math.min(7, Math.abs(n));
+      const clefKey = clef === "bass" ? "bass" : (clef === "alto" ? "alto" : "treble");
+      const positions = KEY_SIG_POSITIONS[isSharp ? "sharp" : "flat"][clefKey];
+      const staffSp = staffH / 4;
+      const symSp = getEffectiveSymbolH(staffH) / 4;
+      const stepX = symSp * 1.02 * tight;
+      let out = "";
+
+      for (let i = 0; i < count; i++) {
+        const gx = x + i * stepX;
+        const gy = y + positions[i] * staffSp;
+        if (isSharp) {
+          const vx = symSp * 0.22;
+          const vy = symSp * 1.05;
+          const hx = symSp * 0.44;
+          const hy1 = symSp * 0.30;
+          const hy2 = symSp * 0.50;
+          const thinW = Math.max(0.18, symSp * 0.11);
+          const barW = Math.max(0.32, symSp * 0.25);
+          out += `<g transform="translate(${gx.toFixed(2)},${gy.toFixed(2)})" stroke="${color}" stroke-linecap="round">
+            <line x1="${(-vx).toFixed(2)}" y1="${(-vy).toFixed(2)}" x2="${(-vx).toFixed(2)}" y2="${vy.toFixed(2)}" stroke-width="${thinW.toFixed(2)}"/>
+            <line x1="${vx.toFixed(2)}" y1="${(-vy - symSp * 0.12).toFixed(2)}" x2="${vx.toFixed(2)}" y2="${(vy - symSp * 0.12).toFixed(2)}" stroke-width="${thinW.toFixed(2)}"/>
+            <line x1="${(-hx).toFixed(2)}" y1="${(-hy1).toFixed(2)}" x2="${hx.toFixed(2)}" y2="${(-hy2).toFixed(2)}" stroke-width="${barW.toFixed(2)}"/>
+            <line x1="${(-hx).toFixed(2)}" y1="${hy2.toFixed(2)}" x2="${hx.toFixed(2)}" y2="${hy1.toFixed(2)}" stroke-width="${barW.toFixed(2)}"/>
+          </g>`;
+        } else {
+          const sx = -symSp * 0.24;
+          const stemTop = -symSp * 1.55;
+          const stemBot = symSp * 0.52;
+          const sw = Math.max(0.20, symSp * 0.13);
+          out += `<g transform="translate(${gx.toFixed(2)},${gy.toFixed(2)})" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="${sx.toFixed(2)}" y1="${stemTop.toFixed(2)}" x2="${sx.toFixed(2)}" y2="${stemBot.toFixed(2)}" stroke-width="${sw.toFixed(2)}"/>
+            <path d="M${sx.toFixed(2)} ${(-symSp * 0.18).toFixed(2)} C${(symSp * 0.44).toFixed(2)} ${(-symSp * 0.42).toFixed(2)}, ${(symSp * 0.52).toFixed(2)} ${(symSp * 0.18).toFixed(2)}, ${sx.toFixed(2)} ${stemBot.toFixed(2)}" stroke-width="${(sw * 1.2).toFixed(2)}"/>
+          </g>`;
+        }
+      }
+      return out;
+    }
+
+    // 3-slice modular Brace (Keys / Piano Grand)
     function renderBraceSvg(x, y, h, color) {
       const capH = 4.2;
       const beakH = 4.6;
@@ -1029,31 +1215,22 @@
       </g>`;
     }
 
-    function renderKeySigSvg(keyVal, x, y, h, color) {
-      const n = parseInt(keyVal, 10) || 0;
-      if (n === 0) return "";
-      const isSharp = n > 0;
-      const count = Math.abs(n);
-      const offsets = isSharp ? [0, 0.35, -0.1, 0.25] : [0.5, 0.15, 0.6, 0.25];
-      let out = "";
-      for (let i = 0; i < count; i++) {
-        const gx = x + i * 2.2;
-        const gy = y + h * (0.28 + offsets[i]);
-        if (isSharp) {
-          out += `<g transform="translate(${gx},${gy})" stroke="${color}" stroke-linecap="round">
-            <line x1="0.45" y1="-1.8" x2="0.45" y2="1.8" stroke-width="0.28"/>
-            <line x1="1.15" y1="-1.95" x2="1.15" y2="1.65" stroke-width="0.28"/>
-            <line x1="0.1" y1="-0.5" x2="1.5" y2="-0.85" stroke-width="0.48"/>
-            <line x1="0.1" y1="0.8" x2="1.5" y2="0.45" stroke-width="0.48"/>
-          </g>`;
-        } else {
-          out += `<g transform="translate(${gx},${gy})" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="0.35" y1="-2.3" x2="0.35" y2="0.95" stroke-width="0.32"/>
-            <path d="M0.35 0.15 C1.35 -0.35, 1.55 0.45, 0.35 0.95" stroke-width="0.34"/>
-          </g>`;
-        }
-      }
-      return out;
+    // 3-slice modular Bracket (Choir / Ensemble / Multi-staves)
+    function renderBracketSvg(x, y, h, color) {
+      const stemW = 1.05;
+      const wingW = 3.2;
+      const wingH = 1.95;
+      const sx = x - 2.25;
+
+      const topY = y - 0.65;
+      const botY = y + h + 0.65;
+      const stemH = Math.max(0, botY - topY);
+
+      return `<g fill="${color}">
+        <path d="M${sx} ${topY + 0.1} L${sx + stemW} ${topY + 0.1} C${sx + stemW + 0.9} ${topY - 0.1}, ${sx + wingW - 0.4} ${topY - 0.75}, ${sx + wingW} ${topY - wingH} C${sx + wingW - 0.65} ${topY - 1.15}, ${sx + stemW + 0.3} ${topY - 0.72}, ${sx} ${topY - 0.72} Z"/>
+        <rect x="${sx}" y="${topY}" width="${stemW}" height="${stemH}"/>
+        <path d="M${sx} ${botY - 0.1} L${sx + stemW} ${botY - 0.1} C${sx + stemW + 0.9} ${botY + 0.1}, ${sx + wingW - 0.4} ${botY + 0.75}, ${sx + wingW} ${botY + wingH} C${sx + wingW - 0.65} ${botY + 1.15}, ${sx + stemW + 0.3} ${botY + 0.72}, ${sx} ${botY + 0.72} Z"/>
+      </g>`;
     }
 
     function getHeaderForPage(pageNumber) {
@@ -1092,24 +1269,87 @@
       return { show: false, title: "", sub: "", titleFont: "serif", subFont: "sans" };
     }
 
-    function buildSheetColumnSvg(pageNumber, heightMm, xOffsetMm, spanWidthMm, isTab, twoUpSide) {
+    // Calculate vertical layout metrics for a page so multi-page bar numbering stays continuous
+    function getPageLayoutMetrics(pageNumber, heightMm, spec) {
       const header = getHeaderForPage(pageNumber);
-      const clef = $("clef").value;
-      const lines = isTab ? 6 : 5;
       const staffH = parseFloat($("staffHeight").value);
       const gap = parseFloat($("staffGap").value);
       const baseTop = parseFloat($("marginTop").value);
-      const headerSlot = 13.5;
+      const chordOn = $("chordStrip").checked;
+      const measureMode = $("measureNums").value;
+      const lyricsOn = $("lyricsLine").checked;
+
+      const hasHeaderText = header.show && (header.title || header.sub);
+      const extraTopAnnot = (chordOn ? 5.6 : 0) + (measureMode !== "none" ? 2.8 : 0);
+      const headerSlot = hasHeaderText ? (18.0 + extraTopAnnot) : (3.0 + extraTopAnnot);
       const top = baseTop + headerSlot;
       const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 8 : 0);
+
+      // Protect intra-system staff spacing so G-clef tails never collide between staves
+      const intraGap = Math.max(gap * 0.52, staffH * 0.65);
+      const stavesInSys = spec.staves.length;
+      const sysHeight = stavesInSys * staffH + Math.max(0, stavesInSys - 1) * intraGap;
+      const effectiveGap = Math.max(gap, (chordOn ? 7.0 : 0) + (lyricsOn ? 5.0 : 0) + staffH * 0.55);
+      const step = sysHeight + effectiveGap;
+      const usableH = Math.max(20, heightMm - top - bot);
+      const sysCount = Math.max(1, Math.floor((usableH + effectiveGap) / step));
+
+      return { header, staffH, gap, baseTop, top, bot, intraGap, sysHeight, step, sysCount };
+    }
+
+    function computeSystemHeaderLayout(spec, leftX, staffH, showClefAndKey, keyVal, timeSig, tight) {
+      const keyCount = Math.min(7, Math.abs(parseInt(keyVal, 10) || 0));
+      const effH = getEffectiveSymbolH(staffH);
+      const symSp = effH / 4;
+      const keyStep = symSp * 1.02 * tight;
+      const isWideTs = timeSig && (timeSig.split("/")[0].length > 1 || timeSig.split("/")[1].length > 1);
+      const tsW = timeSig ? effH * (isWideTs ? 0.54 : 0.36) : 0;
+
+      const perStaff = [];
+      let maxHeaderEnd = leftX + 1.4;
+
+      spec.staves.forEach((st) => {
+        let cx = leftX + 1.2 * tight;
+        let clefX = null;
+        let keyX = null;
+        let tsX = null;
+
+        if (st.isTab) {
+          if (showClefAndKey) {
+            clefX = cx;
+            cx += getClefRenderMetrics("tab", staffH).width + 1.4 * tight;
+          }
+        } else {
+          if (showClefAndKey && st.clef !== "none") {
+            clefX = cx;
+            const cm = getClefRenderMetrics(st.clef, staffH);
+            cx += cm.width + 1.15 * tight;
+          }
+          if (showClefAndKey && keyCount > 0 && st.clef !== "perc" && st.clef !== "none") {
+            keyX = cx + symSp * 0.45;
+            cx += keyCount * keyStep + 1.15 * tight;
+          }
+          if (timeSig) {
+            tsX = cx + tsW * 0.5;
+            cx += tsW + 1.45 * tight;
+          }
+        }
+
+        if (cx > maxHeaderEnd) maxHeaderEnd = cx;
+        perStaff.push({ clefX, keyX, tsX });
+      });
+
+      return { perStaff, barsStartX: maxHeaderEnd };
+    }
+
+    function buildSheetColumnSvg(pageNumber, heightMm, xOffsetMm, spanWidthMm, twoUpSide, startBarNumber) {
+      const userClef = $("clef").value;
+      const spec = getSystemSpec(userClef);
+      const m = getPageLayoutMetrics(pageNumber, heightMm, spec);
+      const { header, staffH, baseTop, top, intraGap, sysHeight, step, sysCount } = m;
+
       const color = $("lineColor").value;
       const strokeW = parseFloat($("lineWeight").value);
-      const stavesInSys = getStavesPerSystem();
-      const sysHeight = stavesInSys * staffH + Math.max(0, stavesInSys - 1) * (gap * 0.45);
-      const step = sysHeight + gap;
-      const usableH = Math.max(20, heightMm - top - bot);
-      const sysCount = Math.max(1, Math.floor((usableH + gap) / step));
-
       const leftX = xOffsetMm + parseFloat($("marginLR").value);
       const rightX = xOffsetMm + spanWidthMm - parseFloat($("marginLR").value);
       const w = Math.max(20, rightX - leftX);
@@ -1117,10 +1357,11 @@
       const parts = [];
       if (header.show) {
         if (header.title) {
-          parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${baseTop + 1.5}" text-anchor="middle" font-size="4.6" font-weight="700" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
+          parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${(baseTop + 2.0).toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
         }
         if (header.sub) {
-          parts.push(`<text x="${rightX}" y="${baseTop + 5.6}" text-anchor="end" font-size="2.65" font-family="${escapeXml(FONT_STACKS[header.subFont])}" fill="${color}" fill-opacity="0.72">${escapeXml(header.sub)}</text>`);
+          // Bolder subtitle on both First Page & Other Pages
+          parts.push(`<text x="${rightX.toFixed(2)}" y="${(baseTop + 6.8).toFixed(2)}" text-anchor="end" font-size="2.95" font-weight="600" font-family="${escapeXml(FONT_STACKS[header.subFont])}" fill="${color}" fill-opacity="0.88">${escapeXml(header.sub)}</text>`);
         }
       }
 
@@ -1128,68 +1369,114 @@
       const repeatClef = $("clefRepeat").value === "all";
       const measureMode = $("measureNums").value;
       const keyVal = $("keySig").value;
-      const keyWidth = Math.abs(parseInt(keyVal, 10) || 0) * 2.2;
       const timeSigScope = $("timeSigScope").value;
       const showTsHere = $("showTimeSig").checked && (timeSigScope === "sheet" || pageNumber === 1);
       const timeSig = showTsHere ? $("timeSig").value : "";
+      const tight = bars >= 12 ? 0.85 : 1.0;
+      const effH = getEffectiveSymbolH(staffH);
+      const tsFontSize = effH * 0.41;
 
-      let barCounter = 1;
+      let barCounter = startBarNumber;
+
       for (let s = 0; s < sysCount; s++) {
         const y0 = top + s * step;
+        const showClefAndKey = repeatClef || s === 0;
+        const sysTimeSig = s === 0 ? timeSig : "";
+        const hdr = computeSystemHeaderLayout(spec, leftX, staffH, showClefAndKey, keyVal, sysTimeSig, tight);
+        const barsStartX = Math.min(rightX - 10, hdr.barsStartX);
+        const barsW = Math.max(10, rightX - barsStartX);
+
+        // Chord strip aligns with actual measure region so G-clef top loop never pierces it
         if ($("chordStrip").checked) {
-          parts.push(`<rect x="${leftX}" y="${y0 - 5.2}" width="${w}" height="4.2" fill="none" stroke="${color}" stroke-opacity="0.78" stroke-width="${strokeW * 0.45}" stroke-dasharray="1.1,1.1"/>`);
+          const csY = y0 - 6.0;
+          parts.push(`<rect x="${barsStartX.toFixed(2)}" y="${csY.toFixed(2)}" width="${barsW.toFixed(2)}" height="4.2" fill="none" stroke="${color}" stroke-opacity="0.72" stroke-width="${(strokeW * 0.45).toFixed(3)}" stroke-dasharray="1.1,1.1"/>`);
         }
-        for (let st = 0; st < stavesInSys; st++) {
-          const sy = y0 + st * (staffH + gap * 0.45);
-          const dy = staffH / (lines - 1);
-          for (let l = 0; l < lines; l++) {
+
+        // Draw each staff's horizontal lines & symbols
+        spec.staves.forEach((st, stIdx) => {
+          const sy = y0 + stIdx * (staffH + intraGap);
+          const dy = staffH / (st.lines - 1);
+          for (let l = 0; l < st.lines; l++) {
             const ly = sy + l * dy;
-            parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="${color}" stroke-width="${strokeW * 0.7}"/>`);
+            parts.push(`<line x1="${leftX.toFixed(2)}" y1="${ly.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${ly.toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
           }
 
-          if (!isTab && (repeatClef || s === 0)) {
-            parts.push(renderClefSvg(clef, leftX + 1.4, sy, staffH, color));
-            if (keyVal !== "0") {
-              parts.push(renderKeySigSvg(keyVal, leftX + 10.6, sy, staffH, color));
-            }
+          const sPos = hdr.perStaff[stIdx];
+          if (sPos.clefX !== null) {
+            parts.push(renderClefSvg(st.clef, sPos.clefX, sy, staffH, color));
+          }
+          if (!st.isTab && sPos.keyX !== null) {
+            parts.push(renderKeySigSvg(keyVal, st.clef, sPos.keyX, sy, staffH, color, tight));
+          }
+          if (!st.isTab && sPos.tsX !== null && sysTimeSig) {
+            const [num, den] = sysTimeSig.split("/");
+            const topNumY = sy + staffH * 0.42;
+            const botNumY = sy + staffH * 0.88;
+            parts.push(`<text x="${sPos.tsX.toFixed(2)}" y="${topNumY.toFixed(2)}" text-anchor="middle" font-size="${tsFontSize.toFixed(2)}" font-weight="700" font-family="${escapeXml(FONT_STACKS.serif)}" fill="${color}">${num}</text>`);
+            parts.push(`<text x="${sPos.tsX.toFixed(2)}" y="${botNumY.toFixed(2)}" text-anchor="middle" font-size="${tsFontSize.toFixed(2)}" font-weight="700" font-family="${escapeXml(FONT_STACKS.serif)}" fill="${color}">${den}</text>`);
           }
 
-          if (!isTab && s === 0 && timeSig) {
-            const [num, den] = timeSig.split("/");
-            const tx = leftX + 11.6 + keyWidth;
-            parts.push(`<text x="${tx}" y="${sy + staffH * 0.44}" text-anchor="middle" font-size="${staffH * 0.44}" font-weight="700" fill="${color}">${num}</text>`);
-            parts.push(`<text x="${tx}" y="${sy + staffH * 0.90}" text-anchor="middle" font-size="${staffH * 0.44}" font-weight="700" fill="${color}">${den}</text>`);
-          }
-
-          if ($("connectLine").checked) {
-            parts.push(`<line x1="${leftX}" y1="${sy}" x2="${leftX}" y2="${sy + staffH}" stroke="${color}" stroke-width="${strokeW}"/>`);
-          }
-
+          // Vertical barlines strictly after header area (never overlapping clefs/keys/time)
           if (bars > 0) {
             for (let b = 1; b <= bars; b++) {
-              const bx = leftX + (w * b) / bars;
-              parts.push(`<line x1="${bx}" y1="${sy}" x2="${bx}" y2="${sy + staffH}" stroke="${color}" stroke-width="${strokeW * 0.7}"/>`);
+              const bx = barsStartX + (barsW * b) / bars;
+              parts.push(`<line x1="${bx.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
+            }
+          } else {
+            // Closing barline at right edge even when internal bars are None
+            parts.push(`<line x1="${rightX.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
+          }
+        });
+
+        // Piano braced groups connect vertical barlines cleanly through the middle gap
+        if (bars > 0) {
+          spec.groups.forEach((grp) => {
+            if (!grp.connectBars) return;
+            const gy1 = y0 + grp.from * (staffH + intraGap);
+            const gy2 = y0 + grp.to * (staffH + intraGap) + staffH;
+            for (let b = 1; b <= bars; b++) {
+              const bx = barsStartX + (barsW * b) / bars;
+              parts.push(`<line x1="${bx.toFixed(2)}" y1="${gy1.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${gy2.toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
+            }
+          });
+        }
+
+        // Single continuous Left Connect Line across all staves in the system
+        if ($("connectLine").checked) {
+          parts.push(`<line x1="${leftX.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${leftX.toFixed(2)}" y2="${(y0 + sysHeight).toFixed(2)}" stroke="${color}" stroke-width="${strokeW.toFixed(3)}"/>`);
+        }
+
+        // Measure numbers cleanly aligned to bar 1..N (above chord strip if enabled)
+        if (bars > 0 && measureMode !== "none") {
+          const numY = $("chordStrip").checked ? y0 - 7.1 : y0 - 2.4;
+          if (measureMode === "system") {
+            parts.push(`<text x="${(barsStartX + 0.35).toFixed(2)}" y="${numY.toFixed(2)}" font-size="2.15" font-weight="600" fill="${color}" fill-opacity="0.72">${barCounter}</text>`);
+          } else if (measureMode === "all") {
+            const numFs = bars >= 16 ? 1.8 : 2.0;
+            for (let b = 0; b < bars; b++) {
+              const bx = barsStartX + (barsW * b) / bars + 0.35;
+              parts.push(`<text x="${bx.toFixed(2)}" y="${numY.toFixed(2)}" font-size="${numFs}" font-weight="600" fill="${color}" fill-opacity="0.72">${barCounter + b}</text>`);
             }
           }
+          barCounter += bars;
         }
 
-        const numY = $("chordStrip").checked ? y0 - 6.2 : y0 - 1.8;
-        if (measureMode === "system" && bars > 0) {
-          parts.push(`<text x="${leftX}" y="${numY}" font-size="2.2" fill="${color}" fill-opacity="0.65">${barCounter}</text>`);
-        } else if (measureMode === "all" && bars > 0) {
-          for (let b = 0; b < bars; b++) {
-            const bx = leftX + (w * b) / bars + 0.8;
-            parts.push(`<text x="${bx}" y="${numY}" font-size="2.0" fill="${color}" fill-opacity="0.65">${barCounter + b}</text>`);
-          }
+        // Braces & Brackets per musical group
+        if ($("braces").checked && spec.groups.length > 0) {
+          spec.groups.forEach((grp) => {
+            const gy1 = y0 + grp.from * (staffH + intraGap);
+            const gh = (grp.to - grp.from) * (staffH + intraGap) + staffH;
+            parts.push(
+              grp.type === "brace"
+                ? renderBraceSvg(leftX - 0.85, gy1, gh, color)
+                : renderBracketSvg(leftX - 0.9, gy1, gh, color)
+            );
+          });
         }
-        if (bars > 0) barCounter += bars;
 
-        if ($("braces").checked && stavesInSys > 1) {
-          parts.push(renderBraceSvg(leftX - 0.8, y0, sysHeight, color));
-        }
         if ($("lyricsLine").checked) {
-          const ly = y0 + sysHeight + 3.0;
-          parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="${color}" stroke-opacity="0.62" stroke-width="${strokeW * 0.42}" stroke-dasharray="1.3,1.3"/>`);
+          const ly = y0 + sysHeight + 3.2;
+          parts.push(`<line x1="${barsStartX.toFixed(2)}" y1="${ly.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${ly.toFixed(2)}" stroke="${color}" stroke-opacity="0.62" stroke-width="${(strokeW * 0.42).toFixed(3)}" stroke-dasharray="1.3,1.3"/>`);
         }
       }
 
@@ -1197,29 +1484,45 @@
         const isLeft2Up = twoUpSide === "left";
         const px = isLeft2Up ? leftX : rightX;
         const anchor = isLeft2Up ? "start" : "end";
-        parts.push(`<text x="${px}" y="${heightMm - 5.5}" text-anchor="${anchor}" font-size="3.1" fill="${color}" fill-opacity="0.72">${pageNumber}</text>`);
+        parts.push(`<text x="${px.toFixed(2)}" y="${(heightMm - 6.0).toFixed(2)}" text-anchor="${anchor}" font-size="3.1" font-weight="600" fill="${color}" fill-opacity="0.78">${pageNumber}</text>`);
       }
-      return parts.join("");
+
+      return { svg: parts.join(""), nextBarNumber: barCounter };
+    }
+
+    function getStartBarForPage(targetPage, heightMm) {
+      const bars = parseInt($("barsPerSys").value, 10);
+      if (bars <= 0 || targetPage <= 1) return 1;
+      const spec = getSystemSpec($("clef").value);
+      let barNum = 1;
+      for (let p = 1; p < targetPage; p++) {
+        barNum += getPageLayoutMetrics(p, heightMm, spec).sysCount * bars;
+      }
+      return barNum;
     }
 
     function renderSvg(sheetIndex) {
       const [wMm, hMm] = getPageDimsMm();
       const twoUp = $("twoUp").checked;
       const gutter = twoUp ? parseFloat($("gutter").value) : 0;
-      const isTab = state.cat === "tab";
       const color = $("lineColor").value;
       const strokeW = parseFloat($("lineWeight").value);
 
       let inner = "";
       if (twoUp) {
         const half = (wMm - gutter) / 2;
-        inner += buildSheetColumnSvg(sheetIndex * 2 - 1, hMm, 0, half, isTab, "left");
-        inner += buildSheetColumnSvg(sheetIndex * 2, hMm, half + gutter, half, isTab, "right");
+        const leftPageNum = sheetIndex * 2 - 1;
+        const rightPageNum = sheetIndex * 2;
+        const leftStartBar = getStartBarForPage(leftPageNum, hMm);
+        const leftRes = buildSheetColumnSvg(leftPageNum, hMm, 0, half, "left", leftStartBar);
+        const rightRes = buildSheetColumnSvg(rightPageNum, hMm, half + gutter, half, "right", leftRes.nextBarNumber);
+        inner += leftRes.svg + rightRes.svg;
         if ($("foldLine").checked) {
-          inner += `<line x1="${half + gutter / 2}" y1="4" x2="${half + gutter / 2}" y2="${hMm - 4}" stroke="${color}" stroke-opacity="0.55" stroke-width="${strokeW * 0.45}" stroke-dasharray="1.1,1.1"/>`;
+          inner += `<line x1="${(half + gutter / 2).toFixed(2)}" y1="4" x2="${(half + gutter / 2).toFixed(2)}" y2="${(hMm - 4).toFixed(2)}" stroke="${color}" stroke-opacity="0.55" stroke-width="${(strokeW * 0.45).toFixed(3)}" stroke-dasharray="1.1,1.1"/>`;
         }
       } else {
-        inner += buildSheetColumnSvg(sheetIndex, hMm, 0, wMm, isTab, "single");
+        const startBar = getStartBarForPage(sheetIndex, hMm);
+        inner += buildSheetColumnSvg(sheetIndex, hMm, 0, wMm, "single", startBar).svg;
       }
 
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm" font-family="${escapeXml(FONT_STACKS.sans)}"><rect width="${wMm}" height="${hMm}" fill="#ffffff"/>${inner}</svg>`;

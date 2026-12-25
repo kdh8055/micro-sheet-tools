@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blank Sheet Music &amp; TAB Generator</title>
+  <!-- Note: Music symbol geometry/credits reference; glyph paths derived from Bravura (OFL 1.1) / custom vector outlines. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
@@ -937,7 +938,7 @@
       }[c]));
     }
 
-    // 경량 자작 벡터 패스 (외부 유료/상용 악보 폰트 비의존)
+    // 경량 벡터 패스 (외부 유료/상용 악보 폰트 비의존)
     function renderClefSvg(clef, x, y, h, color) {
       if (clef === "none") return "";
       const scaleH = Math.min(h, 9.4);
@@ -962,7 +963,6 @@
           <rect x="4.1" y="${scaleH*0.16}" width="1.5" height="${scaleH*0.68}"/>
         </g>`;
       }
-      // Treble (G) 자작 벡터 실루엣
       return `<g transform="translate(${x},${yOffset})" fill="${color}">
         <path d="M4.2 ${scaleH*-0.12} C5.4 ${scaleH*0.12}, 4.5 ${scaleH*0.38}, 3.1 ${scaleH*0.58} C1.9 ${scaleH*0.74}, 2.2 ${scaleH*0.92}, 3.7 ${scaleH*0.93} C4.9 ${scaleH*0.94}, 5.5 ${scaleH*0.83}, 5.1 ${scaleH*0.72} C4.8 ${scaleH*0.63}, 3.7 ${scaleH*0.64}, 3.5 ${scaleH*0.72} C3.3 ${scaleH*0.78}, 4.1 ${scaleH*0.82}, 4.4 ${scaleH*0.77} C4.1 ${scaleH*0.87}, 2.7 ${scaleH*0.85}, 2.8 ${scaleH*0.71} C2.9 ${scaleH*0.57}, 5.5 ${scaleH*0.38}, 5.2 ${scaleH*0.10} C5.0 ${scaleH*-0.04}, 4.4 ${scaleH*-0.10}, 4.2 ${scaleH*-0.12} Z"/>
         <rect x="3.75" y="${scaleH*0.02}" width="0.65" height="${scaleH*1.12}" rx="0.3"/>
@@ -970,9 +970,33 @@
       </g>`;
     }
 
+    // 세로 3-slice 조립식 Brace (피아노/다중 오선 중괄호)
     function renderBraceSvg(x, y, h, color) {
+      const capH = 4.2;
+      const beakH = 4.6;
+      const stemW = 0.72;
+
+      if (h < capH * 2 + beakH + 1) {
+        const midY = y + h * 0.5;
+        return `<path d="M${x} ${y} C${x - 3.6} ${y + h * 0.18}, ${x - 0.5} ${midY - h * 0.08}, ${x - 3.4} ${midY} C${x - 0.5} ${midY + h * 0.08}, ${x - 3.6} ${y + h * 0.82}, ${x} ${y + h} C${x - 1.8} ${y + h * 0.84}, ${x - 0.1} ${midY + h * 0.06}, ${x - 2.1} ${midY} C${x - 0.1} ${midY - h * 0.06}, ${x - 1.8} ${y + h * 0.16}, ${x} ${y} Z" fill="${color}"/>`;
+      }
+
       const midY = y + h * 0.5;
-      return `<path d="M${x} ${y} C${x - 3.6} ${y + h*0.18}, ${x - 0.5} ${midY - h*0.08}, ${x - 3.4} ${midY} C${x - 0.5} ${midY + h*0.08}, ${x - 3.6} ${y + h*0.82}, ${x} ${y + h} C${x - 1.8} ${y + h*0.84}, ${x - 0.1} ${midY + h*0.06}, ${x - 2.1} ${midY} C${x - 0.1} ${midY - h*0.06}, ${x - 1.8} ${y + h*0.16}, ${x} ${y} Z" fill="${color}"/>`;
+      const sx = x - 1.95;
+      const topEnd = y + capH;
+      const beakTop = midY - beakH * 0.5;
+      const beakBot = midY + beakH * 0.5;
+      const botStart = y + h - capH;
+      const topStemH = Math.max(0, beakTop - topEnd);
+      const botStemH = Math.max(0, botStart - beakBot);
+
+      return `<g fill="${color}">
+        <path d="M${x} ${y} C${x - 2.1} ${y + 0.5}, ${sx} ${y + 2.0}, ${sx} ${topEnd} L${sx + stemW} ${topEnd} C${sx + stemW} ${y + 2.1}, ${x - 1.2} ${y + 0.8}, ${x} ${y} Z"/>
+        ${topStemH > 0 ? `<rect x="${sx}" y="${topEnd - 0.05}" width="${stemW}" height="${topStemH + 0.1}"/>` : ""}
+        <path d="M${sx} ${beakTop} C${sx} ${midY - 0.9}, ${x - 3.5} ${midY - 0.2}, ${x - 3.8} ${midY} C${x - 3.5} ${midY + 0.2}, ${sx} ${midY + 0.9}, ${sx} ${beakBot} L${sx + stemW} ${beakBot} C${sx + stemW} ${midY + 0.85}, ${x - 2.3} ${midY + 0.15}, ${x - 2.7} ${midY} C${x - 2.3} ${midY - 0.15}, ${sx + stemW} ${midY - 0.85}, ${sx + stemW} ${beakTop} Z"/>
+        ${botStemH > 0 ? `<rect x="${sx}" y="${beakBot - 0.05}" width="${stemW}" height="${botStemH + 0.1}"/>` : ""}
+        <path d="M${sx} ${botStart} C${sx} ${y + h - 2.0}, ${x - 2.1} ${y + h - 0.5}, ${x} ${y + h} C${x - 1.2} ${y + h - 0.8}, ${sx + stemW} ${y + h - 2.1}, ${sx + stemW} ${botStart} Z"/>
+      </g>`;
     }
 
     function renderKeySigSvg(keyVal, x, y, h, color) {

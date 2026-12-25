@@ -6,16 +6,17 @@
   <title>Blank Sheet Music &amp; TAB Generator</title>
   <style>
     :root {
-      --bg: #0d1016;
-      --panel: #141923;
-      --panel-2: #1b2230;
-      --line: #2b3446;
-      --text: #eef3fa;
-      --muted: #98a6bc;
-      --accent: #38bdf8;
-      --accent-2: #10b981;
-      --gumroad: #ff90e8;
-      --sidebar-w: 400px;
+      --bg: #0c0e17;
+      --panel: #131726;
+      --panel-2: #1a2033;
+      --line: #2b3452;
+      --text: #eef2ff;
+      --muted: #9aa7cc;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --accent-2: #8b5cf6;
+      --gumroad: #a78bfa;
+      --sidebar-w: 404px;
     }
 
     * { box-sizing: border-box; }
@@ -36,7 +37,6 @@
       width: 100vw;
     }
 
-    /* 좌측 컨트롤 패널: 스크롤 없이 들어가도록 2열 압축 + 하단 액션 고정 */
     .sidebar {
       display: flex;
       flex-direction: column;
@@ -51,14 +51,14 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px 10px;
+      padding: 11px 14px 9px;
       border-bottom: 1px solid var(--line);
       flex-shrink: 0;
     }
 
     .sidebar-head h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.25;
       letter-spacing: -0.01em;
     }
@@ -67,16 +67,15 @@
       margin: 3px 0 0;
       font-size: 11px;
       color: var(--muted);
-      line-height: 1.35;
     }
 
     .sidebar-body {
       flex: 1 1 auto;
       min-height: 0;
-      padding: 10px 14px;
+      padding: 9px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       overflow-y: auto;
       scrollbar-width: thin;
     }
@@ -95,18 +94,20 @@
       color: var(--muted);
       text-transform: uppercase;
       margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 
     button, select, input[type="text"], input[type="number"], input[type="color"] {
       width: 100%;
       border-radius: 7px;
       border: 1px solid var(--line);
-      background: #10151f;
+      background: #0f1320;
       color: var(--text);
       font-size: 11.5px;
       padding: 5px 7px;
@@ -115,13 +116,49 @@
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.12s ease, border-color 0.12s ease;
+      transition: all 0.12s ease;
     }
 
-    button.active {
-      background: var(--accent);
-      color: #06131d;
+    /* 본 버튼(카테고리): 하단 라인 탭 스타일 */
+    .cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 7px;
+      padding-bottom: 4px;
+    }
+
+    .cat-tab {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 5px 2px 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .cat-tab.active {
+      color: #c7d2fe;
+      border-bottom-color: var(--accent);
+      background: transparent;
+    }
+
+    /* 서브 버튼(프리셋): 칩 스타일 */
+    .preset-chip {
+      background: #121728;
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 5px 6px;
+      font-size: 11px;
+    }
+
+    .preset-chip.active {
+      background: var(--accent-soft);
       border-color: var(--accent);
+      color: #e0e7ff;
+      box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35);
     }
 
     .btn-ghost {
@@ -156,7 +193,7 @@
       user-select: none;
     }
 
-    .check input { width: auto; margin: 0; }
+    .check input { width: auto; margin: 0; accent-color: var(--accent); }
 
     .range-row {
       display: flex;
@@ -175,9 +212,44 @@
       cursor: pointer;
     }
 
+    .color-bar {
+      display: grid;
+      grid-template-columns: 44px repeat(4, 1fr);
+      gap: 5px;
+      align-items: center;
+    }
+
+    .color-bar input[type="color"] {
+      height: 26px;
+      padding: 1px;
+      cursor: pointer;
+    }
+
+    .swatch-btn {
+      height: 26px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 10px;
+    }
+
+    .swatch-btn.active {
+      outline: 2px solid #c4b5fd;
+      outline-offset: 1px;
+    }
+
+    .override-box {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     .sidebar-foot {
       flex-shrink: 0;
-      padding: 9px 14px 12px;
+      padding: 8px 14px 11px;
       border-top: 1px solid var(--line);
       background: var(--panel);
       display: flex;
@@ -186,17 +258,17 @@
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: #06131d;
-      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border: 0;
       padding: 8px 10px;
       font-size: 12px;
     }
 
     .btn-print {
-      background: var(--accent-2);
-      color: #051811;
-      border-color: var(--accent-2);
+      background: #241e42;
+      color: #ddd6fe;
+      border-color: #6d28d9;
       padding: 7px 10px;
       font-size: 12px;
     }
@@ -208,15 +280,15 @@
       gap: 8px;
       padding: 6px 9px;
       border-radius: 8px;
-      background: #1b1726;
-      border: 1px solid #3a2d52;
+      background: #19152b;
+      border: 1px solid #3c2f6b;
       font-size: 10.5px;
-      color: #e6dcf7;
+      color: #e9d5ff;
     }
 
     .gumroad-bar a {
       background: var(--gumroad);
-      color: #190917;
+      color: #160c2b;
       text-decoration: none;
       font-weight: 700;
       padding: 4px 8px;
@@ -224,7 +296,6 @@
       white-space: nowrap;
     }
 
-    /* 우측 워크스페이스: Fit이 4K에서도 꽉 차고, 확대 시 좌우/상하 클리핑 없이 스크롤 */
     .workspace {
       display: flex;
       flex-direction: column;
@@ -238,11 +309,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 8px 14px;
       border-bottom: 1px solid var(--line);
-      background: #10141d;
+      background: #0f1320;
       flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .meta-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .meta {
@@ -253,6 +332,16 @@
       text-overflow: ellipsis;
     }
 
+    .badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: #c7d2fe;
+      background: var(--accent-soft);
+      white-space: nowrap;
+    }
+
     .zoom-controls {
       display: flex;
       align-items: center;
@@ -261,24 +350,32 @@
     }
 
     .zoom-controls button { width: auto; padding: 4px 10px; font-size: 11.5px; }
+    .zoom-controls button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
     .canvas-scroll {
       flex: 1 1 auto;
       min-width: 0;
       min-height: 0;
-      overflow: auto;
+      overflow-y: auto;
+      overflow-x: auto;
       padding: 20px;
-      display: block; /* flex 중앙정렬로 인한 좌측 클리핑 방지 */
+      display: block;
+    }
+
+    .canvas-scroll.fit-mode {
+      overflow-x: hidden;
     }
 
     .sheet-stage {
       width: fit-content;
       min-width: 100%;
-      min-height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
       gap: 20px;
     }
 
@@ -293,6 +390,34 @@
       display: block;
       width: 100%;
       height: 100%;
+    }
+
+    @media (max-width: 900px) {
+      html, body {
+        height: auto;
+        overflow: visible;
+      }
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        width: 100%;
+      }
+      .sidebar, .workspace {
+        height: auto;
+        border-right: 0;
+      }
+      .sidebar-body {
+        overflow: visible;
+      }
+      .canvas-scroll {
+        overflow: visible;
+        padding: 12px;
+      }
+      .sheet-stage {
+        min-width: 0;
+        width: 100%;
+      }
     }
 
     @media print {
@@ -316,7 +441,7 @@
       <div class="sidebar-head">
         <div>
           <h1>Blank Sheet Music &amp; TAB Generator</h1>
-          <p>Exact-pt SVG/PDF · 2-up half-fold · 4K fit ready</p>
+          <p>Exact-pt SVG/PDF · Per-page override · 2-up half-fold</p>
         </div>
         <button id="resetBtn" class="btn-ghost" type="button">Reset</button>
       </div>
@@ -324,16 +449,16 @@
       <div class="sidebar-body">
         <div class="card">
           <div class="card-title">Type of Staves</div>
-          <div id="catButtons" class="grid-3" style="margin-bottom: 5px;"></div>
+          <div id="catTabs" class="cat-tabs"></div>
           <div id="presetButtons" class="grid-3"></div>
         </div>
 
         <div class="card">
-          <div class="card-title">Notation</div>
+          <div class="card-title">Notation (Default)</div>
           <div class="grid-3">
             <label class="field">Clef
               <select id="clef">
-                <option value="treble">Treble (G)</option>
+                <option value="treble" selected>Treble (G)</option>
                 <option value="bass">Bass (F)</option>
                 <option value="alto">Alto (C)</option>
                 <option value="mezzo">Mezzo-soprano</option>
@@ -363,7 +488,10 @@
         </div>
 
         <div class="card">
-          <div class="card-title">Page &amp; Layout</div>
+          <div class="card-title">
+            <span>Page &amp; Layout</span>
+            <span id="overrideCount" style="color:#a5b4fc; text-transform:none;">0 custom pages</span>
+          </div>
           <div class="grid-3" style="margin-bottom: 6px;">
             <label class="field">Paper
               <select id="paperSize">
@@ -389,11 +517,32 @@
             <label class="check"><input id="pageNums" type="checkbox" checked /> Page Numbers</label>
           </div>
           <div class="grid-2" style="margin-bottom: 5px;">
-            <input id="titleInput" type="text" placeholder="Title (optional)" />
-            <input id="composerInput" type="text" placeholder="Composer / subtitle" />
+            <input id="titleInput" type="text" placeholder="Sample: Etude No. 1 (blank on print)" />
+            <input id="composerInput" type="text" placeholder="Sample: K. Composer" />
           </div>
           <div class="range-row"><span>Center Gutter (2-Up)</span><span id="gutterVal">12 mm</span></div>
           <input id="gutter" type="range" min="4" max="28" value="12" />
+
+          <div class="override-box">
+            <div class="grid-2" style="align-items:center;">
+              <label class="check">
+                <input id="pageOverrideToggle" type="checkbox" />
+                <span>Override Page <strong id="overridePageNum">1</strong></span>
+              </label>
+              <button id="clearOverrideBtn" class="btn-ghost" type="button" style="width:100%;">Clear Page Override</button>
+            </div>
+            <div class="grid-2">
+              <input id="pageTitleInput" type="text" placeholder="This page title (optional)" />
+              <select id="pageClefInput">
+                <option value="">Use default clef</option>
+                <option value="treble">Treble (G)</option>
+                <option value="bass">Bass (F)</option>
+                <option value="alto">Alto (C)</option>
+                <option value="mezzo">Mezzo-soprano</option>
+                <option value="perc">Percussion</option>
+              </select>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -405,7 +554,6 @@
             <label class="check"><input id="connectLine" type="checkbox" checked /> Left Connect Line</label>
           </div>
 
-          <!-- 요청 반영: Staff Height / Gap Between Staves 나란히 2열 -->
           <div class="grid-2" style="gap: 8px; margin-bottom: 6px;">
             <div>
               <div class="range-row"><span>Staff Height</span><span id="staffHVal">7 mm</span></div>
@@ -432,19 +580,19 @@
             </div>
           </div>
 
-          <div class="grid-2" style="gap: 6px; margin-bottom: 5px;">
+          <div class="grid-2" style="gap: 6px; margin-bottom: 6px;">
             <select id="lineWeight">
               <option value="0.45">Thin (0.45 pt)</option>
               <option value="0.6" selected>Normal (0.6 pt)</option>
               <option value="0.9">Bold (0.9 pt)</option>
             </select>
-            <input id="lineColor" type="color" value="#111111" />
-          </div>
-          <div class="grid-4">
-            <button type="button" data-color="#111111">Black</button>
-            <button type="button" data-color="#4b5563">Dark Gray</button>
-            <button type="button" data-color="#9ca3af">Light Gray</button>
-            <button type="button" data-color="#0284c7">Cyan</button>
+            <div class="color-bar">
+              <input id="lineColor" type="color" value="#111111" aria-label="Line color" />
+              <button class="swatch-btn active" type="button" data-color="#111111" style="background:#111111; color:#fff;">BLK</button>
+              <button class="swatch-btn" type="button" data-color="#475569" style="background:#475569; color:#fff;">GRY</button>
+              <button class="swatch-btn" type="button" data-color="#94a3b8" style="background:#94a3b8; color:#0f172a;">LGT</button>
+              <button class="swatch-btn" type="button" data-color="#4f46e5" style="background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#fff;">IND</button>
+            </div>
           </div>
         </div>
       </div>
@@ -464,7 +612,10 @@
 
     <main class="workspace">
       <div class="toolbar">
-        <div id="metaLabel" class="meta">A4 · 297 × 210 mm</div>
+        <div class="meta-group">
+          <div id="metaLabel" class="meta">A4 · 297 × 210 mm</div>
+          <span id="pageModeBadge" class="badge">Shared template</span>
+        </div>
         <div class="zoom-controls">
           <button id="zoomFit" class="active" type="button">Fit</button>
           <button id="zoom100" type="button">100%</button>
@@ -475,7 +626,7 @@
         </div>
       </div>
 
-      <div id="canvasScroll" class="canvas-scroll">
+      <div id="canvasScroll" class="canvas-scroll fit-mode">
         <div id="sheetStage" class="sheet-stage"></div>
       </div>
     </main>
@@ -487,28 +638,30 @@
       Letter: [215.9, 279.4],
       A3: [297, 420]
     };
-    const MM_TO_PT = 72 / 25.4;
 
     const CATEGORIES = {
-      single: ["1 staff", "2 staves", "3 staves", "4 staves", "5 staves"],
-      keyboards: ["Piano Grand", "Lead + Piano", "4-Hand"],
-      tab: ["Guitar TAB", "Notes+TAB", "Bass TAB"],
-      choir: ["SATB", "SSATB", "Choir+Piano"],
-      ensemble: ["Brass Trio", "Quartet", "Quintet"]
+      single: { label: "Single", items: ["1 staff", "2 staves", "3 staves", "4 staves", "5 staves"] },
+      keyboards: { label: "Keys", items: ["Piano Grand", "Lead + Piano", "4-Hand"] },
+      tab: { label: "TAB", items: ["Guitar TAB", "Notes+TAB", "Bass TAB"] },
+      choir: { label: "Choir", items: ["SATB", "SSATB", "Choir+Piano"] },
+      ensemble: { label: "Ensemble", items: ["Brass Trio", "Quartet", "Quintet"] }
     };
 
     const state = {
       cat: "single",
       preset: "1 staff",
-      zoomMode: "fit", // "fit" | "100" | "125"
-      currentPage: 1
+      zoomMode: "fit",
+      currentPage: 1,
+      pageOverrides: {} // { [pageNum]: { title: string, clef: string } }
     };
 
     const $ = (id) => document.getElementById(id);
 
     function getPageDimsMm() {
       const [w0, h0] = PAPER_MM[$("paperSize").value] || PAPER_MM.A4;
-      return $("orientation").value === "landscape" ? [Math.max(w0, h0), Math.min(w0, h0)] : [Math.min(w0, h0), Math.max(w0, h0)];
+      return $("orientation").value === "landscape"
+        ? [Math.max(w0, h0), Math.min(w0, h0)]
+        : [Math.min(w0, h0), Math.max(w0, h0)];
     }
 
     function getStavesPerSystem() {
@@ -522,7 +675,48 @@
       return 1;
     }
 
-    function buildPageSvg(pageIndex, widthMm, heightMm, xOffsetMm, spanWidthMm, isTab) {
+    function escapeXml(s) {
+      return String(s).replace(/[<>&'"]/g, (c) => ({
+        "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;"
+      }[c]));
+    }
+
+    function renderClefSvg(clef, x, y, h, color) {
+      if (clef === "bass") {
+        return `<g transform="translate(${x},${y})">
+          <path d="M1.2 ${h*0.32} C1.2 ${h*0.08}, 5.5 ${h*0.06}, 5.8 ${h*0.34} C6.1 ${h*0.62}, 3.1 ${h*0.84}, 0.9 ${h*0.95}" fill="none" stroke="${color}" stroke-width="0.7" stroke-linecap="round"/>
+          <circle cx="7.2" cy="${h*0.24}" r="0.65" fill="${color}"/>
+          <circle cx="7.2" cy="${h*0.48}" r="0.65" fill="${color}"/>
+        </g>`;
+      }
+      if (clef === "alto" || clef === "mezzo") {
+        const shift = clef === "mezzo" ? -h * 0.25 : 0;
+        return `<g transform="translate(${x},${y + shift})">
+          <line x1="1.1" y1="${h*0.04}" x2="1.1" y2="${h*0.96}" stroke="${color}" stroke-width="0.9"/>
+          <line x1="2.3" y1="${h*0.04}" x2="2.3" y2="${h*0.96}" stroke="${color}" stroke-width="0.45"/>
+          <path d="M2.3 ${h*0.5} C4.8 ${h*0.18}, 6.6 ${h*0.32}, 4.5 ${h*0.5} C6.6 ${h*0.68}, 4.8 ${h*0.82}, 2.3 ${h*0.5}" fill="none" stroke="${color}" stroke-width="0.65"/>
+        </g>`;
+      }
+      if (clef === "perc") {
+        return `<g transform="translate(${x},${y})">
+          <rect x="1.5" y="${h*0.2}" width="1.2" height="${h*0.6}" fill="${color}"/>
+          <rect x="4.3" y="${h*0.2}" width="1.2" height="${h*0.6}" fill="${color}"/>
+        </g>`;
+      }
+      // Treble (G)
+      return `<g transform="translate(${x},${y})">
+        <path d="M3.6 ${h*1.08} C5.6 ${h*0.96}, 5.8 ${h*0.55}, 3.4 ${h*0.22} C2.1 ${h*0.04}, 3.8 ${h*-0.14}, 4.6 ${h*0.06} C5.3 ${h*0.26}, 2.2 ${h*0.55}, 2.3 ${h*0.78} C2.4 ${h*0.96}, 4.8 ${h*0.92}, 4.9 ${h*0.72} C5.0 ${h*0.58}, 3.6 ${h*0.54}, 3.2 ${h*0.64}" fill="none" stroke="${color}" stroke-width="0.68" stroke-linecap="round"/>
+      </g>`;
+    }
+
+    function buildSheetColumnSvg(sheetNumber, heightMm, xOffsetMm, spanWidthMm, isTab) {
+      const override = state.pageOverrides[sheetNumber];
+      const clef = (override && override.clef) ? override.clef : $("clef").value;
+      const customTitle = (override && override.title) ? override.title.trim() : "";
+      const baseTitle = $("titleInput").value.trim();
+      const titleText = customTitle || baseTitle;
+      const composerText = $("composerInput").value.trim();
+
       const lines = isTab ? 6 : 5;
       const staffH = parseFloat($("staffHeight").value);
       const gap = parseFloat($("staffGap").value);
@@ -540,12 +734,14 @@
       const rightX = xOffsetMm + spanWidthMm - parseFloat($("marginLR").value);
       const w = Math.max(20, rightX - leftX);
 
-      let parts = [];
+      const parts = [];
       if ($("showMeta").checked) {
-        const t = $("titleInput").value.trim();
-        const c = $("composerInput").value.trim();
-        if (t) parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${parseFloat($("marginTop").value)}" text-anchor="middle" font-size="4.5" font-weight="700" fill="${color}">${escapeXml(t)}</text>`);
-        if (c) parts.push(`<text x="${rightX}" y="${parseFloat($("marginTop").value) + 4}" text-anchor="end" font-size="2.8" fill="#555">${escapeXml(c)}</text>`);
+        if (titleText) {
+          parts.push(`<text x="${xOffsetMm + spanWidthMm / 2}" y="${parseFloat($("marginTop").value)}" text-anchor="middle" font-size="4.4" font-weight="700" fill="${color}">${escapeXml(titleText)}</text>`);
+        }
+        if (composerText) {
+          parts.push(`<text x="${rightX}" y="${parseFloat($("marginTop").value) + 4}" text-anchor="end" font-size="2.7" fill="#555">${escapeXml(composerText)}</text>`);
+        }
       }
 
       for (let s = 0; s < sysCount; s++) {
@@ -559,6 +755,9 @@
           for (let l = 0; l < lines; l++) {
             const ly = sy + l * dy;
             parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="${color}" stroke-width="${strokeW * 0.65}"/>`);
+          }
+          if (!isTab && s === 0) {
+            parts.push(renderClefSvg(clef, leftX + 1.2, sy, staffH, color));
           }
           if ($("connectLine").checked) {
             parts.push(`<line x1="${leftX}" y1="${sy}" x2="${leftX}" y2="${sy + staffH}" stroke="${color}" stroke-width="${strokeW}"/>`);
@@ -576,18 +775,14 @@
         }
         if ($("lyricsLine").checked) {
           const ly = y0 + sysHeight + 3.2;
-          parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="#9ca3af" stroke-width="0.35" stroke-dasharray="2,2"/>`);
+          parts.push(`<line x1="${leftX}" y1="${ly}" x2="${rightX}" y2="${ly}" stroke="#94a3b8" stroke-width="0.35" stroke-dasharray="2,2"/>`);
         }
       }
 
       if ($("pageNums").checked) {
-        parts.push(`<text x="${rightX}" y="${heightMm - 5}" text-anchor="end" font-size="3.2" fill="#555">${pageIndex}</text>`);
+        parts.push(`<text x="${rightX}" y="${heightMm - 5}" text-anchor="end" font-size="3.1" fill="#555">${sheetNumber}</text>`);
       }
       return parts.join("");
-    }
-
-    function escapeXml(s) {
-      return s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
     }
 
     function renderSvg(pageIndex) {
@@ -599,13 +794,13 @@
       let inner = "";
       if (twoUp) {
         const half = (wMm - gutter) / 2;
-        inner += buildPageSvg(pageIndex * 2 - 1, wMm, hMm, 0, half, isTab);
-        inner += buildPageSvg(pageIndex * 2, wMm, hMm, half + gutter, half, isTab);
+        inner += buildSheetColumnSvg(pageIndex * 2 - 1, hMm, 0, half, isTab);
+        inner += buildSheetColumnSvg(pageIndex * 2, hMm, half + gutter, half, isTab);
         if ($("foldLine").checked) {
           inner += `<line x1="${half + gutter / 2}" y1="4" x2="${half + gutter / 2}" y2="${hMm - 4}" stroke="#64748b" stroke-width="0.4" stroke-dasharray="2,2"/>`;
         }
       } else {
-        inner += buildPageSvg(pageIndex, wMm, hMm, 0, wMm, isTab);
+        inner += buildSheetColumnSvg(pageIndex, hMm, 0, wMm, isTab);
       }
 
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm"><rect width="${wMm}" height="${hMm}" fill="#ffffff"/>${inner}</svg>`;
@@ -613,31 +808,41 @@
 
     function computeDisplaySize(wMm, hMm) {
       const scrollEl = $("canvasScroll");
-      const availW = Math.max(240, scrollEl.clientWidth - 40);
-      const availH = Math.max(240, scrollEl.clientHeight - 40);
+      const availW = Math.max(220, scrollEl.clientWidth - 42);
+      const availH = Math.max(220, scrollEl.clientHeight - 42);
       const aspect = wMm / hMm;
 
-      if (state.zoomMode === "fit") {
-        // 4K 모니터에서도 양쪽 여백을 채우며 화면에 딱 맞도록 계산
+      if (state.zoomMode === "fit" || window.innerWidth <= 900) {
         let dispW = availW;
         let dispH = dispW / aspect;
-        if (dispH > availH) {
+        if (window.innerWidth > 900 && dispH > availH) {
           dispH = availH;
           dispW = dispH * aspect;
         }
-        return { dispW, dispH, label: `Fit (${Math.round((dispW / (wMm * 3.7795)) * 100)}%)` };
+        return { dispW, dispH };
       }
 
       const scale = state.zoomMode === "125" ? 1.25 : 1.0;
       const basePxW = wMm * 3.7795275591;
-      const dispW = basePxW * scale;
-      const dispH = dispW / aspect;
-      return { dispW, dispH, label: `${Math.round(scale * 100)}%` };
+      return { dispW: basePxW * scale, dispH: (basePxW * scale) / aspect };
+    }
+
+    function syncOverrideControls() {
+      const p = state.currentPage;
+      const ov = state.pageOverrides[p];
+      $("overridePageNum").textContent = String(p);
+      $("pageOverrideToggle").checked = Boolean(ov);
+      $("pageTitleInput").value = ov ? (ov.title || "") : "";
+      $("pageClefInput").value = ov ? (ov.clef || "") : "";
+
+      const count = Object.keys(state.pageOverrides).length;
+      $("overrideCount").textContent = `${count} custom ${count === 1 ? "page" : "pages"}`;
+      $("pageModeBadge").textContent = ov ? `Page ${p} override` : "Shared template";
     }
 
     function updateAll() {
       const [wMm, hMm] = getPageDimsMm();
-      const pages = Math.max(1, parseInt($("pages").value, 10) || 1);
+      const pages = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
       state.currentPage = Math.min(state.currentPage, pages);
 
       $("gutterVal").textContent = `${$("gutter").value} mm`;
@@ -649,6 +854,11 @@
       $("pageLabel").textContent = `${state.currentPage} / ${pages}`;
       $("metaLabel").textContent = `${$("paperSize").value} · ${wMm} × ${hMm} mm · ${$("twoUp").checked ? "2-Up Half-Fold" : "Single"}`;
 
+      syncOverrideControls();
+
+      const scrollEl = $("canvasScroll");
+      scrollEl.classList.toggle("fit-mode", state.zoomMode === "fit");
+
       const { dispW, dispH } = computeDisplaySize(wMm, hMm);
       const stage = $("sheetStage");
       stage.innerHTML = "";
@@ -656,8 +866,8 @@
       for (let p = 1; p <= pages; p++) {
         const frame = document.createElement("div");
         frame.className = "sheet-frame";
-        frame.style.width = `${Math.round(dispW)}px`;
-        frame.style.height = `${Math.round(dispH)}px`;
+        frame.style.width = `${Math.floor(dispW)}px`;
+        frame.style.height = `${Math.floor(dispH)}px`;
         frame.innerHTML = renderSvg(p);
         stage.appendChild(frame);
       }
@@ -668,30 +878,29 @@
     }
 
     function renderCategoryButtons() {
-      const catNames = { single: "Single staves", keyboards: "Keyboards", tab: "Tablatures", choir: "Choir", ensemble: "Ensembles" };
-      const catBox = $("catButtons");
-      catBox.innerHTML = "";
+      const tabs = $("catTabs");
+      tabs.innerHTML = "";
       Object.keys(CATEGORIES).forEach((k) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = catNames[k];
-        btn.className = state.cat === k ? "active" : "";
+        btn.textContent = CATEGORIES[k].label;
+        btn.className = `cat-tab ${state.cat === k ? "active" : ""}`;
         btn.onclick = () => {
           state.cat = k;
-          state.preset = CATEGORIES[k][0];
+          state.preset = CATEGORIES[k].items[0];
           renderCategoryButtons();
           updateAll();
         };
-        catBox.appendChild(btn);
+        tabs.appendChild(btn);
       });
 
       const preBox = $("presetButtons");
       preBox.innerHTML = "";
-      CATEGORIES[state.cat].forEach((name) => {
+      CATEGORIES[state.cat].items.forEach((name) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = name;
-        btn.className = state.preset === name ? "active" : "";
+        btn.className = `preset-chip ${state.preset === name ? "active" : ""}`;
         btn.onclick = () => {
           state.preset = name;
           renderCategoryButtons();
@@ -701,14 +910,43 @@
       });
     }
 
+    function saveCurrentOverrideFromInputs() {
+      const p = state.currentPage;
+      if (!$("pageOverrideToggle").checked) {
+        delete state.pageOverrides[p];
+      } else {
+        state.pageOverrides[p] = {
+          title: $("pageTitleInput").value,
+          clef: $("pageClefInput").value
+        };
+      }
+      updateAll();
+    }
+
     document.querySelectorAll("input, select").forEach((el) => {
+      if (["pageOverrideToggle", "pageTitleInput", "pageClefInput"].includes(el.id)) return;
       if (el.id !== "lineColor") el.addEventListener("input", updateAll);
       el.addEventListener("change", updateAll);
+    });
+
+    $("pageOverrideToggle").addEventListener("change", saveCurrentOverrideFromInputs);
+    $("pageTitleInput").addEventListener("input", () => {
+      $("pageOverrideToggle").checked = true;
+      saveCurrentOverrideFromInputs();
+    });
+    $("pageClefInput").addEventListener("change", () => {
+      $("pageOverrideToggle").checked = true;
+      saveCurrentOverrideFromInputs();
+    });
+    $("clearOverrideBtn").addEventListener("click", () => {
+      delete state.pageOverrides[state.currentPage];
+      updateAll();
     });
 
     document.querySelectorAll("[data-color]").forEach((btn) => {
       btn.addEventListener("click", () => {
         $("lineColor").value = btn.dataset.color;
+        document.querySelectorAll("[data-color]").forEach((b) => b.classList.toggle("active", b === btn));
         updateAll();
       });
     });
@@ -717,7 +955,10 @@
     $("zoom100").onclick = () => { state.zoomMode = "100"; updateAll(); };
     $("zoom125").onclick = () => { state.zoomMode = "125"; updateAll(); };
     $("prevPage").onclick = () => { if (state.currentPage > 1) { state.currentPage--; updateAll(); } };
-    $("nextPage").onclick = () => { const maxP = parseInt($("pages").value, 10) || 1; if (state.currentPage < maxP) { state.currentPage++; updateAll(); } };
+    $("nextPage").onclick = () => {
+      const maxP = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      if (state.currentPage < maxP) { state.currentPage++; updateAll(); }
+    };
     $("printBtn").onclick = () => window.print();
     $("dlPdfBtn").onclick = () => window.print();
     $("dlSvgBtn").onclick = () => {
@@ -729,7 +970,8 @@
       URL.revokeObjectURL(a.href);
     };
     $("resetBtn").onclick = () => location.reload();
-    window.addEventListener("resize", updateAll);
+
+    new ResizeObserver(updateAll).observe($("canvasScroll"));
 
     renderCategoryButtons();
     updateAll();

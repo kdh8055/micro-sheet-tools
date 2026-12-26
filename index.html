@@ -1977,14 +1977,84 @@
 
       setExportBusy(true, "dlSvgBtn", "SVG...");
       try {
+        const parser = new DOMParser();
+        const serializer = new XMLSerializer();
+        const svgDocs = [];
+        const fontRequests = new Map();
+
+        for (let s = 1; s <= sheets; s++) {
+          const raw = renderSvg(s);
+          const doc = parser.parseFromString(raw, "image/svg+xml");
+          const svgEl = doc.documentElement;
+          const taggedTexts = [];
+
+          svgEl.querySelectorAll("text").forEach((tEl) => {
+            const txt = tEl.textContent || "";
+            if (!hasNonWinAnsi(txt)) return;
+            const isSerif = tEl.getAttribute("data-font-style") === "serif";
+            const fw = parseInt(tEl.getAttribute("font-weight") || "700", 10);
+            const weight = fw >= 700 ? "700" : (fw >= 500 ? "600" : "400");
+            const gFamily = detectGoogleFontFamily(txt, isSerif);
+            const reqKey = `${gFamily}|${weight}`;
+            if (!fontRequests.has(reqKey)) fontRequests.set(reqKey, new Set());
+            const charSet = fontRequests.get(reqKey);
+            for (const ch of txt) charSet.add(ch);
+            taggedTexts.push({ tEl, reqKey, weight, isSerif, gFamily });
+          });
+
+          svgDocs.push({ raw, doc, svgEl, taggedTexts });
+        }
+
+        const fontFaceCss = [];
+        const registeredFonts = new Map();
+        if (fontRequests.size > 0) {
+          $("statusBadge").textContent = "Embedding SVG font...";
+          let idx = 0;
+          for (const [reqKey, charSet] of fontRequests.entries()) {
+            const [gFamily, weight] = reqKey.split("|");
+            try {
+              const b64 = await fetchSubsetFontBase64(gFamily, weight, Array.from(charSet).join(""));
+              const svgFontName = `svgfont${idx++}`;
+              registeredFonts.set(reqKey, svgFontName);
+              fontFaceCss.push(
+                `@font-face{font-family:'${svgFontName}';src:url('data:font/ttf;base64,${b64}') format('truetype');font-weight:${weight};font-style:normal;}`
+              );
+            } catch (fontErr) {
+              console.warn("SVG subset font fallback:", reqKey, fontErr);
+            }
+          }
+        }
+
+        const finalSvgs = svgDocs.map(({ raw, doc, svgEl, taggedTexts }) => {
+          if (taggedTexts.length === 0 || fontFaceCss.length === 0) return raw;
+          const SVG_NS = "http://www.w3.org/2000/svg";
+          const defs = doc.createElementNS(SVG_NS, "defs");
+          const style = doc.createElementNS(SVG_NS, "style");
+          style.setAttribute("type", "text/css");
+          style.textContent = fontFaceCss.join("\n");
+          defs.appendChild(style);
+          svgEl.insertBefore(defs, svgEl.firstChild);
+
+          taggedTexts.forEach(({ tEl, reqKey, weight, isSerif, gFamily }) => {
+            const mapped = registeredFonts.get(reqKey);
+            const fallback = isSerif
+              ? `'${gFamily}', 'AppleMyungjo', Georgia, serif`
+              : `'${gFamily}', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+            tEl.setAttribute("font-weight", weight);
+            tEl.setAttribute("font-family", mapped ? `'${mapped}', ${fallback}` : fallback);
+          });
+
+          return serializer.serializeToString(svgEl);
+        });
+
         if (sheets === 1 || typeof JSZip === "undefined") {
-          const blob = new Blob([renderSvg(1)], { type: "image/svg+xml;charset=utf-8" });
+          const blob = new Blob([finalSvgs[0]], { type: "image/svg+xml;charset=utf-8" });
           downloadBlob(blob, `${prefix}.svg`);
           $("statusBadge").textContent = "SVG exported";
         } else {
           const zip = new JSZip();
-          for (let s = 1; s <= sheets; s++) {
-            zip.file(`sheet-${String(s).padStart(2, "0")}.svg`, renderSvg(s));
+          for (let s = 0; s < finalSvgs.length; s++) {
+            zip.file(`sheet-${String(s + 1).padStart(2, "0")}.svg`, finalSvgs[s]);
           }
           const zipBlob = await zip.generateAsync({ type: "blob" });
           downloadBlob(zipBlob, `${prefix}-svg.zip`);

@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="hgCeyUtpAJscBs4iMAGOwGsks7_qC5PuYllgiBPliyA" />
   <title>Blank Sheet Music &amp; TAB Generator</title>
-  <meta name="description" content="Free online blank sheet music & guitar TAB generator. Export exact-pt vector SVG and printable PDF for Piano Grand Staff, Guitar/Bass TAB, SATB Choir, Ensemble, and 2-Up half-fold booklets." />
+  <meta name="description" content="Free online blank sheet music & guitar TAB generator. Export exact-pt vector SVG, vector PDF, and 300dpi JPG for Piano Grand Staff, Guitar/Bass TAB, SATB Choir, Ensemble, and 2-Up half-fold booklets." />
   <!-- Note: Music symbol geometry/credits reference; glyph paths derived from Bravura (OFL 1.1). -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg2pdf.js@2.5.0/dist/svg2pdf.umd.min.js" defer></script>
   <style id="printPageStyle">@page { size: 210mm 297mm; margin: 0; }</style>
   <style>
     :root {
@@ -26,8 +28,8 @@
       --danger: #f87171;
       --gumroad: #c084fc;
       --sidebar-w: 418px;
-      --font-serif-stack: "Noto Serif KR", Georgia, "Times New Roman", serif;
-      --font-sans-stack: "Pretendard", "Noto Sans KR", "Malgun Gothic", "Nanum Gothic", Arial, sans-serif;
+      --font-serif-stack: "Noto Serif KR", "AppleMyungjo", "Batang", Georgia, "Times New Roman", serif;
+      --font-sans-stack: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", Arial, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -166,6 +168,11 @@
       cursor: pointer;
       font-weight: 600;
       transition: all 0.12s ease;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
     }
 
     .cat-tabs {
@@ -379,31 +386,56 @@
 
     .foot-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
     }
 
-    .foot-actions button {
-      padding: 7px 6px;
+    .btn-export {
+      padding: 7.5px 4px;
       font-size: 11px;
+      font-weight: 700;
       white-space: nowrap;
+      border-radius: 7px;
+      letter-spacing: -0.01em;
     }
 
-    .btn-primary {
+    .btn-jpg {
+      background: #17253f;
+      color: #e0f2fe;
+      border: 1px solid #38bdf8;
+    }
+
+    .btn-jpg:hover:not(:disabled) {
+      background: #1e3a5f;
+    }
+
+    .btn-svg {
+      background: #2b1d52;
+      color: #f3e8ff;
+      border: 1px solid #a855f7;
+    }
+
+    .btn-svg:hover:not(:disabled) {
+      background: #3b2672;
+    }
+
+    .btn-pdf {
       background: linear-gradient(135deg, #4f46e5, #7c3aed);
       color: #ffffff;
       border: 1px solid #818cf8;
-      padding: 7px 10px;
-      font-size: 11.5px;
       box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
     }
 
-    .btn-print {
-      background: #2e1d5c;
-      color: #f3e8ff;
-      border: 1px solid #a855f7;
-      padding: 7px 10px;
-      font-size: 11.5px;
+    .btn-pdf:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .foot-hint {
+      font-size: 9.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+      margin: -1px 0 1px;
     }
 
     .paypal-cta {
@@ -570,9 +602,6 @@
         page-break-after: always !important;
         break-after: page !important;
       }
-      body.is-ios .sheet-frame {
-        height: calc(var(--print-h, 297mm) * 0.94) !important;
-      }
       .sheet-frame:last-child {
         page-break-after: auto !important;
         break-after: auto !important;
@@ -584,7 +613,6 @@
       }
     }
   </style>
-
 </head>
 <body>
   <div class="app">
@@ -593,7 +621,7 @@
         <div class="head-top">
           <div>
             <h1>Blank Sheet Music &amp; TAB Generator</h1>
-            <p>Exact-pt SVG/PDF · 2-up half-fold · 4K fit</p>
+            <p>Exact-pt Vector SVG/PDF · 300dpi JPG · 2-up half-fold</p>
           </div>
           <button id="resetBtn" class="btn-reset" type="button">Reset</button>
         </div>
@@ -779,12 +807,12 @@
           </div>
           <div class="check-row">
             <label class="check"><input id="twoUp" type="checkbox" /> 2-Up Half-Fold</label>
-            <label class="check"><input id="foldLine" type="checkbox" /> Center Fold Line</label>
+            <label class="check"><input id="foldLine" type="checkbox" checked /> Center Fold Line</label>
             <label class="check"><input id="pageNums" type="checkbox" checked /> Page Numbers</label>
             <label class="check"><input id="chordStrip" type="checkbox" /> Chord Strip</label>
           </div>
-          <div class="range-row"><span>Center Gutter (2-Up)</span><span id="gutterVal">12 mm</span></div>
-          <input id="gutter" type="range" min="4" max="28" value="12" />
+          <div class="range-row"><span>Center Gutter (2-Up)</span><span id="gutterVal">4 mm</span></div>
+          <input id="gutter" type="range" min="0" max="24" value="4" />
         </div>
 
         <div class="card">
@@ -841,9 +869,11 @@
 
       <div class="sidebar-foot">
         <div class="foot-actions">
-          <button id="dlSvgZipBtn" class="btn-primary" type="button">Download All ZIP</button>
-          <button id="printPdfBtn" class="btn-print" type="button">Print / Save PDF</button>
+          <button id="dlJpgBtn" class="btn-export btn-jpg" type="button">JPG</button>
+          <button id="dlSvgBtn" class="btn-export btn-svg" type="button">SVG</button>
+          <button id="dlPdfBtn" class="btn-export btn-pdf" type="button">PDF</button>
         </div>
+        <div class="foot-hint">JPG 300dpi · 2+ sheets pack as ZIP (PDF is always 1 file)</div>
         <a class="paypal-cta" href="https://paypal.me/kdh8055" target="_blank" rel="noopener">
           Support via PayPal &rarr;
         </a>
@@ -874,7 +904,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "micro_sheet_tools_preset_v3";
+    const STORAGE_KEY = "micro_sheet_tools_preset_v4";
 
     const PAPER_MM = {
       A4: [210, 297],
@@ -883,8 +913,8 @@
     };
 
     const FONT_STACKS = {
-      serif: '"Noto Serif KR", Georgia, "Times New Roman", serif',
-      sans: '"Pretendard", "Noto Sans KR", "Malgun Gothic", "Nanum Gothic", Arial, sans-serif'
+      serif: '"Noto Serif KR", "AppleMyungjo", "Batang", Georgia, "Times New Roman", serif',
+      sans: '"Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", Arial, sans-serif'
     };
 
     const CATEGORIES = {
@@ -910,7 +940,7 @@
       gClef: {
         unitsPerEm: 1000,
         advanceEm: 0.671,
-        baselineRatio: 0.75, // G4 line (2nd from bottom)
+        baselineRatio: 0.75,
         scaleAdjust: 0.92,
         d:
           "M376 415 C374 427 376 428 382 434 C398 449 419 470 438 491 C522 583 572 702 572 815 C572 902 548 988 507 1048 C492 1070 466 1098 455 1098 C441 1098 410 1072 390 1050 C316 968 292 843 292 739 C292 681 299 616 306 575 C308 563 309 561 297 551 C233 498 164 437 112 373 C43 287 0 194 0 87 C0 -87 119 -252 364 -252 C387 -252 413 -250 433 -246 C444 -244 446 -243 448 -255 C460 -322 475 -409 475 -456 C475 -604 375 -622 316 -622 C262 -622 236 -606 236 -593 C236 -586 245 -583 268 -576 C299 -567 335 -540 335 -482 C335 -427 300 -380 239 -380 C172 -380 132 -433 132 -495 C132 -560 171 -658 322 -658 C389 -658 519 -628 519 -458 C519 -401 501 -306 490 -244 C488 -232 489 -233 503 -227 C604 -187 671 -102 671 11 C671 139 577 252 430 252 C404 252 404 252 401 270 Z " +
@@ -921,7 +951,7 @@
       cClef: {
         unitsPerEm: 1000,
         advanceEm: 0.699,
-        baselineRatio: 0.5, // C4 middle line
+        baselineRatio: 0.5,
         scaleAdjust: 0.96,
         d:
           "M230 482 C230 496 223 503 209 503 L208 503 C194 503 187 496 187 482 L187 -482 C187 -496 194 -503 208 -503 L209 -503 C223 -503 230 -496 230 -482 L230 -44 C230 -36 235 -37 239 -38 C265 -45 307 -71 328 -184 C331 -200 337 -209 347 -209 C358 -209 363 -199 368 -182 C381 -138 404 -89 475 -89 C540 -89 558 -153 558 -284 C558 -415 535 -474 452 -474 C430 -474 410 -471 394 -466 C377 -461 367 -454 367 -447 C367 -442 383 -436 394 -432 C414 -425 434 -405 434 -367 C434 -323 405 -298 366 -298 C323 -298 289 -327 289 -380 C289 -443 344 -506 463 -506 C627 -506 699 -391 699 -287 C699 -149 623 -53 490 -53 C461 -53 442 -58 429 -62 C424 -64 418 -65 413 -65 C409 -65 404 -64 400 -61 C386 -52 364 -20 364 0 C364 20 386 52 400 61 C404 64 409 65 413 65 C418 65 424 64 429 62 C442 58 461 53 490 53 C623 53 699 149 699 287 C699 391 627 506 463 506 C344 506 289 443 289 380 C289 327 323 298 366 298 C405 298 434 323 434 367 C434 405 414 425 394 432 C383 436 367 442 367 447 C367 454 377 461 394 466 C410 471 430 474 452 474 C535 474 558 415 558 284 C558 153 540 89 475 89 C404 89 381 138 368 182 C363 199 358 209 347 209 C337 209 331 200 328 184 C307 71 265 45 239 38 C235 37 230 36 230 44 Z " +
@@ -930,7 +960,7 @@
       fClef: {
         unitsPerEm: 1000,
         advanceEm: 0.684,
-        baselineRatio: 0.25, // F3 line (2nd from top)
+        baselineRatio: 0.25,
         scaleAdjust: 0.96,
         d:
           "M252 262 C78 262 0 135 0 39 C0 -41 42 -110 123 -110 C186 -110 229 -66 229 -4 C229 60 182 100 133 100 C106 100 96 93 83 93 C70 93 67 101 67 111 C67 151 127 224 229 224 C335 224 381 120 381 -37 C381 -140 359 -260 297 -356 C237 -449 134 -534 10 -605 C1 -610 -5 -615 -5 -623 C-5 -629 -1 -635 8 -635 C13 -635 19 -633 25 -630 C158 -565 286 -489 392 -375 C479 -281 531 -159 531 -28 C531 146 425 262 252 262 Z " +
@@ -940,7 +970,7 @@
       percClef: {
         unitsPerEm: 1000,
         advanceEm: 0.382,
-        baselineRatio: 0.5, // Middle line
+        baselineRatio: 0.5,
         scaleAdjust: 0.96,
         d:
           "M160 -235 L160 235 C160 243 154 250 146 250 L14 250 C6 250 0 243 0 235 L0 -235 C0 -243 6 -250 14 -250 L146 -250 C154 -250 160 -243 160 -235 Z " +
@@ -948,15 +978,14 @@
       }
     };
 
-    // Standard musical staff-space positions (0 = top line, 4 = bottom line, -0.5 = space above top line)
     const KEY_SIG_POSITIONS = {
       sharp: {
-        treble: [0.0, 1.5, -0.5, 1.0, 2.5, 0.5, 2.0], // F C G(above!) D A E B
+        treble: [0.0, 1.5, -0.5, 1.0, 2.5, 0.5, 2.0],
         bass:   [1.0, 2.5,  0.5, 2.0, 3.5, 1.5, 3.0],
         alto:   [0.5, 2.0,  0.0, 1.5, 3.0, 1.0, 2.5]
       },
       flat: {
-        treble: [2.0, 0.5, 2.5, 1.0, 3.0, 1.5, 3.5],  // B E A D G C F
+        treble: [2.0, 0.5, 2.5, 1.0, 3.0, 1.5, 3.5],
         bass:   [3.0, 1.5, 3.5, 2.0, 4.0, 2.5, 4.5],
         alto:   [2.5, 1.0, 3.0, 1.5, 3.5, 2.0, 4.0]
       }
@@ -966,6 +995,7 @@
       cat: "single",
       preset: "1 staff",
       zoomMode: "fit",
+      prevOrientBeforeTwoUp: "portrait",
       fonts: {
         firstTitleFont: "serif",
         firstSubFont: "sans",
@@ -974,12 +1004,49 @@
       }
     };
 
+    const fontSubsetCache = new Map();
     const $ = (id) => document.getElementById(id);
 
     function timestampStr() {
       const d = new Date();
       const pad = (n) => String(n).padStart(2, "0");
       return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function getExportFilePrefix() {
+      const paper = $("paperSize").value;
+      const mode = $("twoUp").checked ? "2up" : "1up";
+      const slug = state.preset.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return `sheet-${slug}-${paper}-${mode}-${timestampStr()}`;
+    }
+
+    function syncExportButtonLabels() {
+      const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      $("dlJpgBtn").textContent = sheets > 1 ? "JPG ZIP" : "JPG";
+      $("dlSvgBtn").textContent = sheets > 1 ? "SVG ZIP" : "SVG";
+      $("dlPdfBtn").textContent = "PDF";
+    }
+
+    function setExportBusy(busy, activeId, activeLabel) {
+      ["dlJpgBtn", "dlSvgBtn", "dlPdfBtn"].forEach((id) => {
+        $(id).disabled = busy;
+      });
+      if (busy && activeId && activeLabel) {
+        $(activeId).textContent = activeLabel;
+      } else if (!busy) {
+        syncExportButtonLabels();
+      }
     }
 
     function collectSettings() {
@@ -1023,6 +1090,11 @@
       }
     }
 
+    function getBasePortraitMm() {
+      const [w0, h0] = PAPER_MM[$("paperSize").value] || PAPER_MM.A4;
+      return [Math.min(w0, h0), Math.max(w0, h0)];
+    }
+
     function getPageDimsMm() {
       const [w0, h0] = PAPER_MM[$("paperSize").value] || PAPER_MM.A4;
       return $("orientation").value === "landscape"
@@ -1036,7 +1108,6 @@
       document.documentElement.style.setProperty("--print-h", `${hMm}mm`);
     }
 
-    // Musical system blueprint: per-staff lines/clef + brace/bracket groups + piano barline spans
     function getSystemSpec(userClef) {
       const p = state.preset;
       const noClef = userClef === "none";
@@ -1157,7 +1228,6 @@
       }[c]));
     }
 
-    // Dampen symbol growth gently above 9mm staffHeight so clefs/keys/time never overpower large staves
     function getEffectiveSymbolH(staffH) {
       return staffH <= 9 ? staffH : 9 + (staffH - 9) * 0.45;
     }
@@ -1194,7 +1264,6 @@
       return `<g transform="translate(${x.toFixed(2)},${baselineY.toFixed(2)}) scale(${scale.toFixed(5)}, ${(-scale).toFixed(5)})" fill="${color}"><path d="${glyph.d}"/></g>`;
     }
 
-    // Scaled vector key signature with exact musical pitch positions (incl. G5 above top line)
     function renderKeySigSvg(keyVal, clef, x, y, staffH, color, tight) {
       const n = parseInt(keyVal, 10) || 0;
       if (n === 0 || clef === "perc" || clef === "tab" || clef === "none") return "";
@@ -1238,7 +1307,6 @@
       return out;
     }
 
-    // 3-slice modular Brace (Keys / Piano Grand)
     function renderBraceSvg(x, y, h, color) {
       const capH = 4.2;
       const beakH = 4.6;
@@ -1267,7 +1335,6 @@
       </g>`;
     }
 
-    // 3-slice modular Bracket (Choir / Ensemble / Multi-staves)
     function renderBracketSvg(x, y, h, color) {
       const stemW = 1.05;
       const wingW = 3.2;
@@ -1321,7 +1388,6 @@
       return { show: false, title: "", sub: "", titleFont: "serif", subFont: "sans" };
     }
 
-    // Calculate vertical layout metrics for a page so multi-page bar numbering stays continuous
     function getPageLayoutMetrics(pageNumber, heightMm, spec) {
       const header = getHeaderForPage(pageNumber);
       const staffH = parseFloat($("staffHeight").value);
@@ -1336,7 +1402,6 @@
       const top = baseTop + headerSlot;
       const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 8 : 0);
 
-      // Protect intra-system staff spacing so G-clef tails never collide between staves
       const intraGap = Math.max(gap * 0.52, staffH * 0.65);
       const stavesInSys = spec.staves.length;
       const sysHeight = stavesInSys * staffH + Math.max(0, stavesInSys - 1) * intraGap;
@@ -1403,17 +1468,15 @@
       const strokeW = parseFloat($("lineWeight").value);
       const leftX = xOffsetMm + parseFloat($("marginLR").value);
       const rightX = xOffsetMm + spanWidthMm - parseFloat($("marginLR").value);
-      const w = Math.max(20, rightX - leftX);
 
       const parts = [];
       if (header.show) {
         if (header.title) {
           const titleY = Math.max(5.5, baseTop - 2.5);
-          parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${titleY.toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
+          parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${titleY.toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" data-font-style="${header.titleFont}" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
         }
         if (header.sub) {
-          // Bolder subtitle on both First Page & Other Pages
-          parts.push(`<text x="${rightX.toFixed(2)}" y="${(baseTop + 6.8).toFixed(2)}" text-anchor="end" font-size="2.95" font-weight="600" font-family="${escapeXml(FONT_STACKS[header.subFont])}" fill="${color}" fill-opacity="0.88">${escapeXml(header.sub)}</text>`);
+          parts.push(`<text x="${rightX.toFixed(2)}" y="${(baseTop + 6.8).toFixed(2)}" text-anchor="end" font-size="2.95" font-weight="600" data-font-style="${header.subFont}" font-family="${escapeXml(FONT_STACKS[header.subFont])}" fill="${color}" fill-opacity="0.88">${escapeXml(header.sub)}</text>`);
         }
       }
 
@@ -1438,13 +1501,11 @@
         const barsStartX = Math.min(rightX - 10, hdr.barsStartX);
         const barsW = Math.max(10, rightX - barsStartX);
 
-        // Chord strip aligns with actual measure region so G-clef top loop never pierces it
         if ($("chordStrip").checked) {
           const csY = y0 - 6.0;
           parts.push(`<rect x="${barsStartX.toFixed(2)}" y="${csY.toFixed(2)}" width="${barsW.toFixed(2)}" height="4.2" fill="none" stroke="${color}" stroke-opacity="0.72" stroke-width="${(strokeW * 0.45).toFixed(3)}" stroke-dasharray="1.1,1.1"/>`);
         }
 
-        // Draw each staff's horizontal lines & symbols
         spec.staves.forEach((st, stIdx) => {
           const sy = y0 + stIdx * (staffH + intraGap);
           const dy = staffH / (st.lines - 1);
@@ -1464,23 +1525,20 @@
             const [num, den] = sysTimeSig.split("/");
             const topNumY = sy + staffH * 0.42;
             const botNumY = sy + staffH * 0.88;
-            parts.push(`<text x="${sPos.tsX.toFixed(2)}" y="${topNumY.toFixed(2)}" text-anchor="middle" font-size="${tsFontSize.toFixed(2)}" font-weight="700" font-family="${escapeXml(FONT_STACKS.serif)}" fill="${color}">${num}</text>`);
-            parts.push(`<text x="${sPos.tsX.toFixed(2)}" y="${botNumY.toFixed(2)}" text-anchor="middle" font-size="${tsFontSize.toFixed(2)}" font-weight="700" font-family="${escapeXml(FONT_STACKS.serif)}" fill="${color}">${den}</text>`);
+            parts.push(`<text x="${sPos.tsX.toFixed(2)}" y="${topNumY.toFixed(2)}" text-anchor="middle" font-size="${tsFontSize.toFixed(2)}" font-weight="700" data-font-style="serif" font-family="${escapeXml(FONT_STACKS.serif)}" fill="${color}">${num}</text>`);
+            parts.push(`<text x="${sPos.tsX.toFixed(2)}" y="${botNumY.toFixed(2)}" text-anchor="middle" font-size="${tsFontSize.toFixed(2)}" font-weight="700" data-font-style="serif" font-family="${escapeXml(FONT_STACKS.serif)}" fill="${color}">${den}</text>`);
           }
 
-          // Vertical barlines strictly after header area (never overlapping clefs/keys/time)
           if (bars > 0) {
             for (let b = 1; b <= bars; b++) {
               const bx = barsStartX + (barsW * b) / bars;
               parts.push(`<line x1="${bx.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
             }
           } else {
-            // Closing barline at right edge even when internal bars are None
             parts.push(`<line x1="${rightX.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
           }
         });
 
-        // Piano braced groups connect vertical barlines cleanly through the middle gap
         if (bars > 0) {
           spec.groups.forEach((grp) => {
             if (!grp.connectBars) return;
@@ -1493,27 +1551,24 @@
           });
         }
 
-        // Single continuous Left Connect Line across all staves in the system
         if ($("connectLine").checked) {
           parts.push(`<line x1="${leftX.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${leftX.toFixed(2)}" y2="${(y0 + sysHeight).toFixed(2)}" stroke="${color}" stroke-width="${strokeW.toFixed(3)}"/>`);
         }
 
-        // Measure numbers cleanly aligned to bar 1..N (above chord strip if enabled)
         if (bars > 0 && measureMode !== "none") {
           const numY = $("chordStrip").checked ? y0 - 7.1 : y0 - 2.4;
           if (measureMode === "system") {
-            parts.push(`<text x="${(barsStartX + 0.35).toFixed(2)}" y="${numY.toFixed(2)}" font-size="2.15" font-weight="600" fill="${color}" fill-opacity="0.72">${barCounter}</text>`);
+            parts.push(`<text x="${(barsStartX + 0.35).toFixed(2)}" y="${numY.toFixed(2)}" font-size="2.15" font-weight="600" data-font-style="sans" fill="${color}" fill-opacity="0.72">${barCounter}</text>`);
           } else if (measureMode === "all") {
             const numFs = bars >= 16 ? 1.8 : 2.0;
             for (let b = 0; b < bars; b++) {
               const bx = barsStartX + (barsW * b) / bars + 0.35;
-              parts.push(`<text x="${bx.toFixed(2)}" y="${numY.toFixed(2)}" font-size="${numFs}" font-weight="600" fill="${color}" fill-opacity="0.72">${barCounter + b}</text>`);
+              parts.push(`<text x="${bx.toFixed(2)}" y="${numY.toFixed(2)}" font-size="${numFs}" font-weight="600" data-font-style="sans" fill="${color}" fill-opacity="0.72">${barCounter + b}</text>`);
             }
           }
           barCounter += bars;
         }
 
-        // Braces & Brackets per musical group
         if ($("braces").checked && spec.groups.length > 0) {
           spec.groups.forEach((grp) => {
             const gy1 = y0 + grp.from * (staffH + intraGap);
@@ -1536,7 +1591,7 @@
         const isLeft2Up = twoUpSide === "left";
         const px = isLeft2Up ? leftX : rightX;
         const anchor = isLeft2Up ? "start" : "end";
-        parts.push(`<text x="${px.toFixed(2)}" y="${(heightMm - 6.0).toFixed(2)}" text-anchor="${anchor}" font-size="3.1" font-weight="600" fill="${color}" fill-opacity="0.78">${pageNumber}</text>`);
+        parts.push(`<text x="${px.toFixed(2)}" y="${(heightMm - 6.0).toFixed(2)}" text-anchor="${anchor}" font-size="3.1" font-weight="600" data-font-style="sans" fill="${color}" fill-opacity="0.78">${pageNumber}</text>`);
       }
 
       return { svg: parts.join(""), nextBarNumber: barCounter };
@@ -1553,24 +1608,37 @@
       return barNum;
     }
 
+    // 2-Up Half-Fold scales the exact 1-page portrait master proportionally into each half-sheet
     function renderSvg(sheetIndex) {
       const [wMm, hMm] = getPageDimsMm();
       const twoUp = $("twoUp").checked;
-      const gutter = twoUp ? parseFloat($("gutter").value) : 0;
+      const gutter = twoUp ? (parseFloat($("gutter").value) || 0) : 0;
       const color = $("lineColor").value;
       const strokeW = parseFloat($("lineWeight").value);
 
       let inner = "";
       if (twoUp) {
-        const half = (wMm - gutter) / 2;
+        const [srcW, srcH] = getBasePortraitMm();
+        const slotW = Math.max(20, (wMm - gutter) / 2);
+        const slotH = hMm;
+        const scale = Math.min(slotW / srcW, slotH / srcH);
+        const drawW = srcW * scale;
+        const drawH = srcH * scale;
+        const offY = (hMm - drawH) / 2;
+        const leftOffX = (slotW - drawW) / 2;
+        const rightOffX = slotW + gutter + (slotW - drawW) / 2;
+
         const leftPageNum = sheetIndex * 2 - 1;
         const rightPageNum = sheetIndex * 2;
-        const leftStartBar = getStartBarForPage(leftPageNum, hMm);
-        const leftRes = buildSheetColumnSvg(leftPageNum, hMm, 0, half, "left", leftStartBar);
-        const rightRes = buildSheetColumnSvg(rightPageNum, hMm, half + gutter, half, "right", leftRes.nextBarNumber);
-        inner += leftRes.svg + rightRes.svg;
+        const leftStartBar = getStartBarForPage(leftPageNum, srcH);
+        const leftRes = buildSheetColumnSvg(leftPageNum, srcH, 0, srcW, "left", leftStartBar);
+        const rightRes = buildSheetColumnSvg(rightPageNum, srcH, 0, srcW, "right", leftRes.nextBarNumber);
+
+        inner += `<g transform="translate(${leftOffX.toFixed(3)},${offY.toFixed(3)}) scale(${scale.toFixed(5)})">${leftRes.svg}</g>`;
+        inner += `<g transform="translate(${rightOffX.toFixed(3)},${offY.toFixed(3)}) scale(${scale.toFixed(5)})">${rightRes.svg}</g>`;
+
         if ($("foldLine").checked) {
-          inner += `<line x1="${(half + gutter / 2).toFixed(2)}" y1="4" x2="${(half + gutter / 2).toFixed(2)}" y2="${(hMm - 4).toFixed(2)}" stroke="${color}" stroke-opacity="0.55" stroke-width="${(strokeW * 0.45).toFixed(3)}" stroke-dasharray="1.1,1.1"/>`;
+          inner += `<line x1="${(wMm / 2).toFixed(2)}" y1="4" x2="${(wMm / 2).toFixed(2)}" y2="${(hMm - 4).toFixed(2)}" stroke="${color}" stroke-opacity="0.55" stroke-width="${(strokeW * 0.45).toFixed(3)}" stroke-dasharray="1.1,1.1"/>`;
         }
       } else {
         const startBar = getStartBarForPage(sheetIndex, hMm);
@@ -1628,6 +1696,7 @@
 
       const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
       $("pages").value = String(sheets);
+      syncExportButtonLabels();
 
       $("gutterVal").textContent = `${$("gutter").value} mm`;
       $("staffHVal").textContent = `${$("staffHeight").value} mm`;
@@ -1697,6 +1766,284 @@
       });
     }
 
+    // --- Export helpers: 300dpi JPG, Vector SVG, Vector PDF (+ Cloudflare Worker subset font) ---
+
+    function svgToJpgBlob(svgMarkup, wMm, hMm) {
+      return new Promise((resolve, reject) => {
+        const MAX_PIXELS = 16000000; // Safe under iOS Safari canvas limit
+        let pxW = Math.round((wMm / 25.4) * 300);
+        let pxH = Math.round((hMm / 25.4) * 300);
+        if (pxW * pxH > MAX_PIXELS) {
+          const ratio = Math.sqrt(MAX_PIXELS / (pxW * pxH));
+          pxW = Math.floor(pxW * ratio);
+          pxH = Math.floor(pxH * ratio);
+        }
+
+        const sizedSvg = svgMarkup.replace(
+          /width="[^"]+"\s+height="[^"]+"/,
+          `width="${pxW}" height="${pxH}"`
+        );
+        const svgBlob = new Blob([sizedSvg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = pxW;
+            canvas.height = pxH;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, pxW, pxH);
+            ctx.drawImage(img, 0, 0, pxW, pxH);
+            URL.revokeObjectURL(url);
+
+            canvas.toBlob(
+              (jpgBlob) => {
+                canvas.width = 0;
+                canvas.height = 0;
+                if (jpgBlob) resolve(jpgBlob);
+                else reject(new Error("JPG encoding failed"));
+              },
+              "image/jpeg",
+              0.92
+            );
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("SVG image load failed"));
+        };
+        img.src = url;
+      });
+    }
+
+    function hasNonWinAnsi(str) {
+      return /[^\x20-\x7E\xA0-\xFF]/.test(str);
+    }
+
+    function detectGoogleFontFamily(text, isSerif) {
+      if (/[\uAC00-\uD7AF\u1100-\u11FF\u3130-\u318F]/.test(text)) {
+        return isSerif ? "Noto Serif KR" : "Noto Sans KR";
+      }
+      if (/[\u3040-\u30FF\u31F0-\u31FF]/.test(text)) {
+        return isSerif ? "Noto Serif JP" : "Noto Sans JP";
+      }
+      if (/[\u4E00-\u9FFF]/.test(text)) {
+        return isSerif ? "Noto Serif SC" : "Noto Sans SC";
+      }
+      if (/[\u0600-\u06FF]/.test(text)) return "Noto Sans Arabic";
+      if (/[\u0E00-\u0E7F]/.test(text)) return "Noto Sans Thai";
+      if (/[\u0900-\u097F]/.test(text)) return "Noto Sans Devanagari";
+      if (/[\u0590-\u05FF]/.test(text)) return "Noto Sans Hebrew";
+      return isSerif ? "Noto Serif" : "Noto Sans";
+    }
+
+    function uint8ToBase64(bytes) {
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    async function fetchSubsetFontBase64(family, weight, chars) {
+      const sorted = Array.from(new Set(Array.from(chars))).sort().join("");
+      const cacheKey = `${family}|${weight}|${sorted}`;
+      if (fontSubsetCache.has(cacheKey)) return fontSubsetCache.get(cacheKey);
+
+      const apiUrl = `/api/font?family=${encodeURIComponent(family)}&weight=${encodeURIComponent(weight)}&text=${encodeURIComponent(sorted)}`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error(`Font API ${res.status}`);
+      const buf = await res.arrayBuffer();
+      const b64 = uint8ToBase64(new Uint8Array(buf));
+      fontSubsetCache.set(cacheKey, b64);
+      return b64;
+    }
+
+    async function exportJpg() {
+      const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      const [wMm, hMm] = getPageDimsMm();
+      const prefix = getExportFilePrefix();
+
+      setExportBusy(true, "dlJpgBtn", sheets > 1 ? "JPG 1/" + sheets : "JPG...");
+      $("statusBadge").textContent = "Rendering 300dpi JPG...";
+
+      try {
+        if (sheets === 1) {
+          const blob = await svgToJpgBlob(renderSvg(1), wMm, hMm);
+          downloadBlob(blob, `${prefix}.jpg`);
+          $("statusBadge").textContent = "JPG exported (300dpi)";
+        } else {
+          if (typeof JSZip === "undefined") throw new Error("JSZip not loaded");
+          const zip = new JSZip();
+          for (let s = 1; s <= sheets; s++) {
+            $("dlJpgBtn").textContent = `JPG ${s}/${sheets}`;
+            const blob = await svgToJpgBlob(renderSvg(s), wMm, hMm);
+            zip.file(`sheet-${String(s).padStart(2, "0")}.jpg`, blob);
+          }
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          downloadBlob(zipBlob, `${prefix}-jpg.zip`);
+          $("statusBadge").textContent = `JPG ZIP exported (${sheets})`;
+        }
+      } catch (err) {
+        console.error(err);
+        alert("JPG export failed. Please try again.");
+        $("statusBadge").textContent = "JPG export failed";
+      } finally {
+        setExportBusy(false);
+      }
+    }
+
+    async function exportSvg() {
+      const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      const prefix = getExportFilePrefix();
+
+      setExportBusy(true, "dlSvgBtn", "SVG...");
+      try {
+        if (sheets === 1 || typeof JSZip === "undefined") {
+          const blob = new Blob([renderSvg(1)], { type: "image/svg+xml;charset=utf-8" });
+          downloadBlob(blob, `${prefix}.svg`);
+          $("statusBadge").textContent = "SVG exported";
+        } else {
+          const zip = new JSZip();
+          for (let s = 1; s <= sheets; s++) {
+            zip.file(`sheet-${String(s).padStart(2, "0")}.svg`, renderSvg(s));
+          }
+          const zipBlob = await zip.generateAsync({ type: "blob" });
+          downloadBlob(zipBlob, `${prefix}-svg.zip`);
+          $("statusBadge").textContent = `SVG ZIP exported (${sheets})`;
+        }
+      } catch (err) {
+        console.error(err);
+        alert("SVG export failed.");
+        $("statusBadge").textContent = "SVG export failed";
+      } finally {
+        setExportBusy(false);
+      }
+    }
+
+    async function exportPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("PDF engine is still loading. Please try again in a second.");
+        return;
+      }
+
+      const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
+      const [wMm, hMm] = getPageDimsMm();
+      const prefix = getExportFilePrefix();
+      const orient = wMm > hMm ? "l" : "p";
+
+      setExportBusy(true, "dlPdfBtn", "PDF...");
+      $("statusBadge").textContent = "Building Vector PDF...";
+
+      const host = document.createElement("div");
+      host.style.cssText = "position:fixed; left:-99999px; top:-99999px; width:0; height:0; overflow:hidden; visibility:hidden; pointer-events:none;";
+      document.body.appendChild(host);
+
+      try {
+        const parser = new DOMParser();
+        const svgNodes = [];
+        const fontRequests = new Map(); // key "family|weight" -> Set of chars
+
+        // Step 1: Parse all sheets & collect any non-WinAnsi text that needs subset TTF fonts
+        for (let s = 1; s <= sheets; s++) {
+          const parsed = parser.parseFromString(renderSvg(s), "image/svg+xml");
+          const svgEl = document.importNode(parsed.documentElement, true);
+          svgEl.setAttribute("font-family", "helvetica");
+          host.appendChild(svgEl);
+
+          svgEl.querySelectorAll("text").forEach((tEl) => {
+            const txt = tEl.textContent || "";
+            const isSerif = tEl.getAttribute("data-font-style") === "serif";
+            if (hasNonWinAnsi(txt)) {
+              const fw = parseInt(tEl.getAttribute("font-weight") || "700", 10);
+              const weight = fw >= 700 ? "700" : (fw >= 500 ? "600" : "400");
+              const gFamily = detectGoogleFontFamily(txt, isSerif);
+              const reqKey = `${gFamily}|${weight}`;
+              if (!fontRequests.has(reqKey)) fontRequests.set(reqKey, new Set());
+              const charSet = fontRequests.get(reqKey);
+              for (const ch of txt) charSet.add(ch);
+              tEl.dataset.pdfFontKey = reqKey;
+            } else {
+              tEl.setAttribute("font-family", isSerif ? "times" : "helvetica");
+            }
+          });
+
+          svgNodes.push(svgEl);
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+          orientation: orient,
+          unit: "mm",
+          format: [wMm, hMm],
+          compress: true
+        });
+
+        // Step 2: Fetch tiny subset .ttf from Cloudflare Worker /api/font only if needed
+        const registeredFonts = new Map();
+        if (fontRequests.size > 0) {
+          $("statusBadge").textContent = "Loading subset font...";
+          let idx = 0;
+          for (const [reqKey, charSet] of fontRequests.entries()) {
+            const [gFamily, weight] = reqKey.split("|");
+            try {
+              const b64 = await fetchSubsetFontBase64(gFamily, weight, Array.from(charSet).join(""));
+              const pdfName = `pdffont${idx++}`;
+              doc.addFileToVFS(`${pdfName}.ttf`, b64);
+              doc.addFont(`${pdfName}.ttf`, pdfName, "normal");
+              doc.addFont(`${pdfName}.ttf`, pdfName, "bold");
+              registeredFonts.set(reqKey, pdfName);
+            } catch (fontErr) {
+              console.warn("Subset font fallback:", reqKey, fontErr);
+            }
+          }
+        }
+
+        // Step 3: Render each sheet directly as vector paths & live text into PDF
+        for (let i = 0; i < svgNodes.length; i++) {
+          if (i > 0) doc.addPage([wMm, hMm], orient);
+          const svgEl = svgNodes[i];
+          svgEl.querySelectorAll("text[data-pdf-font-key]").forEach((tEl) => {
+            const mapped = registeredFonts.get(tEl.dataset.pdfFontKey);
+            if (mapped) {
+              tEl.setAttribute("font-family", mapped);
+            } else {
+              const isSerif = tEl.getAttribute("data-font-style") === "serif";
+              tEl.setAttribute("font-family", isSerif ? "times" : "helvetica");
+            }
+          });
+
+          if (typeof doc.svg === "function") {
+            await doc.svg(svgEl, { x: 0, y: 0, width: wMm, height: hMm });
+          } else if (window.svg2pdf && typeof window.svg2pdf.svg2pdf === "function") {
+            await window.svg2pdf.svg2pdf(svgEl, doc, { x: 0, y: 0, width: wMm, height: hMm });
+          } else {
+            throw new Error("svg2pdf plugin not loaded");
+          }
+        }
+
+        const pdfBlob = doc.output("blob");
+        downloadBlob(pdfBlob, `${prefix}.pdf`);
+        $("statusBadge").textContent = `Vector PDF exported (${sheets}p)`;
+      } catch (err) {
+        console.error(err);
+        alert("PDF export failed. Please try again.");
+        $("statusBadge").textContent = "PDF export failed";
+      } finally {
+        document.body.removeChild(host);
+        setExportBusy(false);
+      }
+    }
+
+    // --- Event bindings ---
+
     document.querySelectorAll(".font-toggle").forEach((box) => {
       const key = box.dataset.target;
       box.querySelectorAll("button").forEach((btn) => {
@@ -1718,8 +2065,19 @@
       updateAll();
     });
 
+    // 2-Up toggle switches only Orientation (Landscape <-> previous), keeping all fine-tuning untouched
+    $("twoUp").addEventListener("change", () => {
+      if ($("twoUp").checked) {
+        state.prevOrientBeforeTwoUp = $("orientation").value;
+        $("orientation").value = "landscape";
+      } else {
+        $("orientation").value = state.prevOrientBeforeTwoUp || "portrait";
+      }
+      updateAll();
+    });
+
     document.querySelectorAll("input, select").forEach((el) => {
-      if (["allPagesSameOn", "otherTitleOn", "loadPresetInput"].includes(el.id)) return;
+      if (["allPagesSameOn", "otherTitleOn", "twoUp", "loadPresetInput"].includes(el.id)) return;
       if (el.id === "lineColor") {
         el.addEventListener("input", () => { syncColorSwatches(); updateAll(); });
       } else {
@@ -1750,11 +2108,7 @@
     $("savePresetBtn").onclick = () => {
       const data = JSON.stringify(collectSettings(), null, 2);
       const blob = new Blob([data], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `sheet-music-preset-${timestampStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      downloadBlob(blob, `sheet-music-preset-${timestampStr()}.json`);
       $("statusBadge").textContent = "Preset saved";
     };
 
@@ -1777,40 +2131,13 @@
       e.target.value = "";
     });
 
-    $("dlSvgZipBtn").onclick = async () => {
-      const sheets = Math.max(1, Math.min(20, parseInt($("pages").value, 10) || 1));
-      const paper = $("paperSize").value;
-      const mode = $("twoUp").checked ? "2up" : "1up";
-      const slug = state.preset.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const ts = timestampStr();
-
-      if (typeof JSZip === "undefined") {
-        const blob = new Blob([renderSvg(1)], { type: "image/svg+xml;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `sheet-${slug}-${paper}-01-${ts}.svg`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        return;
-      }
-
-      const zip = new JSZip();
-      for (let s = 1; s <= sheets; s++) {
-        zip.file(`sheet-${String(s).padStart(2, "0")}.svg`, renderSvg(s));
-      }
-      const content = await zip.generateAsync({ type: "blob" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(content);
-      a.download = `sheet-${slug}-${paper}-${mode}-${ts}.zip`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      $("statusBadge").textContent = `ZIP exported (${sheets})`;
-    };
+    $("dlJpgBtn").onclick = exportJpg;
+    $("dlSvgBtn").onclick = exportSvg;
+    $("dlPdfBtn").onclick = exportPdf;
 
     $("zoomFit").onclick = () => { state.zoomMode = "fit"; updateAll(false); };
     $("zoom100").onclick = () => { state.zoomMode = "100"; updateAll(false); };
     $("zoom125").onclick = () => { state.zoomMode = "125"; updateAll(false); };
-    $("printPdfBtn").onclick = () => window.print();
 
     $("resetBtn").onclick = () => {
       localStorage.removeItem(STORAGE_KEY);
@@ -1818,9 +2145,6 @@
     };
 
     new ResizeObserver(() => updateAll(false)).observe($("canvasScroll"));
-        if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
-      document.body.classList.add("is-ios");
-    }
     renderCategoryButtons();
     syncFontToggles();
     try {

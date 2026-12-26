@@ -559,24 +559,29 @@
       .sidebar, .toolbar { display: none !important; }
       .sheet-frame {
         width: var(--print-w, 210mm) !important;
-        height: auto !important;
-        max-height: calc(var(--print-h, 297mm) - 4mm) !important;
+        height: calc(var(--print-h, 297mm) - 0.5mm) !important;
         margin: 0 !important;
         padding: 0 !important;
         box-shadow: none !important;
         border-radius: 0 !important;
         overflow: hidden !important;
-        zoom: 0.94;
-        break-inside: avoid !important;
         page-break-inside: avoid !important;
+        break-inside: avoid !important;
         page-break-after: always !important;
         break-after: page !important;
+      }
+      body.is-ios .sheet-frame {
+        height: calc(var(--print-h, 297mm) * 0.87) !important;
       }
       .sheet-frame:last-child {
         page-break-after: auto !important;
         break-after: auto !important;
       }
-      .sheet-frame svg { width: 100% !important; height: 100% !important; display: block !important; }
+      .sheet-frame svg {
+        width: 100% !important;
+        height: 100% !important;
+        display: block !important;
+      }
     }
   </style>
 
@@ -1572,7 +1577,7 @@
         inner += buildSheetColumnSvg(sheetIndex, hMm, 0, wMm, "single", startBar).svg;
       }
 
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm" font-family="${escapeXml(FONT_STACKS.sans)}"><rect width="${wMm}" height="${hMm}" fill="#ffffff"/>${inner}</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm" preserveAspectRatio="xMidYMid meet" font-family="${escapeXml(FONT_STACKS.sans)}"><rect width="${wMm}" height="${hMm}" fill="#ffffff"/>${inner}</svg>`;
     }
 
     function computeDisplaySize(wMm, hMm) {
@@ -1813,7 +1818,9 @@
     };
 
     new ResizeObserver(() => updateAll(false)).observe($("canvasScroll"));
-
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+      document.body.classList.add("is-ios");
+    }
     renderCategoryButtons();
     syncFontToggles();
     try {

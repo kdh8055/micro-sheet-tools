@@ -558,8 +558,8 @@
       }
       .sidebar, .toolbar { display: none !important; }
       .sheet-frame {
-        width: var(--print-w, 210mm) !important;
-        height: var(--print-h, 297mm) !important;
+        width: calc(var(--print-w, 210mm) - 0.5mm) !important;
+        height: calc(var(--print-h, 297mm) - 1.5mm) !important;
         margin: 0 !important;
         padding: 0 !important;
         box-shadow: none !important;

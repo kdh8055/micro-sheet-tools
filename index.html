@@ -70,18 +70,18 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
     }
 
     .sidebar-head h1 {
       margin: 0;
-      font-size: 14.5px;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
+      font-size: 16.5px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
     }
 
     .sidebar-head p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 10.5px;
       color: var(--muted);
     }
@@ -105,6 +105,7 @@
 
     .btn-reset {
       width: auto;
+      flex-shrink: 0;
       background: rgba(248, 113, 113, 0.08);
       border: 1px solid rgba(248, 113, 113, 0.45);
       color: #fca5a5;
@@ -376,6 +377,18 @@
       gap: 5px;
     }
 
+    .foot-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .foot-actions button {
+      padding: 7px 6px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, #4f46e5, #7c3aed);
       color: #ffffff;
@@ -391,6 +404,28 @@
       border: 1px solid #a855f7;
       padding: 7px 10px;
       font-size: 11.5px;
+    }
+
+    .paypal-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 7.5px 10px;
+      border-radius: 8px;
+      background: rgba(0, 48, 135, 0.28);
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      color: #dbeafe;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 11.5px;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+
+    .paypal-cta:hover {
+      background: rgba(0, 48, 135, 0.48);
+      transform: translateY(-1px);
     }
 
     .gumroad-cta {
@@ -795,10 +830,15 @@
       </div>
 
       <div class="sidebar-foot">
-        <button id="dlSvgZipBtn" class="btn-primary" type="button">Download SVG (All Sheets ZIP)</button>
-        <button id="printPdfBtn" class="btn-print" type="button">Print / Save Vector PDF</button>
+        <div class="foot-actions">
+          <button id="dlSvgZipBtn" class="btn-primary" type="button">Download All ZIP</button>
+          <button id="printPdfBtn" class="btn-print" type="button">Print / Save PDF</button>
+        </div>
+        <a class="paypal-cta" href="https://paypal.me/kdh8055" target="_blank" rel="noopener">
+          Support via PayPal &rarr;
+        </a>
         <a class="gumroad-cta" href="https://kdhorizon20.gumroad.com/l/zdxqqg" target="_blank" rel="noopener">
-          30+ Ready-to-Print AI &amp; SVG Pack - $4.99 &rarr;
+          60+ Ready-to-Print SVG · AI · PDF Pack - $4.99 &rarr;
         </a>
       </div>
     </aside>

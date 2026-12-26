@@ -935,7 +935,6 @@
       "lineWeight", "lineColor"
     ];
 
-    // Bravura (OFL 1.1) authentic SMuFL vector outlines (unitsPerEm = 1000 = 4 staff spaces)
     const BRAVURA_GLYPHS = {
       gClef: {
         unitsPerEm: 1000,
@@ -1608,7 +1607,6 @@
       return barNum;
     }
 
-    // 2-Up Half-Fold scales the exact 1-page portrait master proportionally into each half-sheet
     function renderSvg(sheetIndex) {
       const [wMm, hMm] = getPageDimsMm();
       const twoUp = $("twoUp").checked;
@@ -1634,8 +1632,8 @@
         const leftRes = buildSheetColumnSvg(leftPageNum, srcH, 0, srcW, "left", leftStartBar);
         const rightRes = buildSheetColumnSvg(rightPageNum, srcH, 0, srcW, "right", leftRes.nextBarNumber);
 
-        inner += `<g transform="translate(${leftOffX.toFixed(3)},${offY.toFixed(3)}) scale(${scale.toFixed(5)})">${leftRes.svg}</g>`;
-        inner += `<g transform="translate(${rightOffX.toFixed(3)},${offY.toFixed(3)}) scale(${scale.toFixed(5)})">${rightRes.svg}</g>`;
+        inner += `<g data-tx="${leftOffX.toFixed(4)}" data-ty="${offY.toFixed(4)}" data-scale="${scale.toFixed(6)}" transform="translate(${leftOffX.toFixed(3)},${offY.toFixed(3)}) scale(${scale.toFixed(5)})">${leftRes.svg}</g>`;
+        inner += `<g data-tx="${rightOffX.toFixed(4)}" data-ty="${offY.toFixed(4)}" data-scale="${scale.toFixed(6)}" transform="translate(${rightOffX.toFixed(3)},${offY.toFixed(3)}) scale(${scale.toFixed(5)})">${rightRes.svg}</g>`;
 
         if ($("foldLine").checked) {
           inner += `<line x1="${(wMm / 2).toFixed(2)}" y1="4" x2="${(wMm / 2).toFixed(2)}" y2="${(hMm - 4).toFixed(2)}" stroke="${color}" stroke-opacity="0.55" stroke-width="${(strokeW * 0.45).toFixed(3)}" stroke-dasharray="1.1,1.1"/>`;
@@ -1768,22 +1766,85 @@
 
     // --- Export helpers: 300dpi JPG, Vector SVG, Vector PDF (+ Cloudflare Worker subset font) ---
 
-    function svgToJpgBlob(svgMarkup, wMm, hMm) {
-      return new Promise((resolve, reject) => {
-        const MAX_PIXELS = 16000000; // Safe under iOS Safari canvas limit
-        let pxW = Math.round((wMm / 25.4) * 300);
-        let pxH = Math.round((hMm / 25.4) * 300);
-        if (pxW * pxH > MAX_PIXELS) {
-          const ratio = Math.sqrt(MAX_PIXELS / (pxW * pxH));
-          pxW = Math.floor(pxW * ratio);
-          pxH = Math.floor(pxH * ratio);
-        }
+    function hasNonWinAnsi(str) {
+      return /[^\x20-\x7E\xA0-\xFF]/.test(str);
+    }
 
-        const sizedSvg = svgMarkup.replace(
-          /width="[^"]+"\s+height="[^"]+"/,
-          `width="${pxW}" height="${pxH}"`
-        );
-        const svgBlob = new Blob([sizedSvg], { type: "image/svg+xml;charset=utf-8" });
+    function extractTextDrawInfo(tEl) {
+      const grp = tEl.closest("g[data-scale]");
+      const tx = grp ? parseFloat(grp.getAttribute("data-tx") || "0") : 0;
+      const ty = grp ? parseFloat(grp.getAttribute("data-ty") || "0") : 0;
+      const scale = grp ? parseFloat(grp.getAttribute("data-scale") || "1") : 1;
+      const x = parseFloat(tEl.getAttribute("x") || "0");
+      const y = parseFloat(tEl.getAttribute("y") || "0");
+      const fsMm = parseFloat(tEl.getAttribute("font-size") || "3");
+      const weight = tEl.getAttribute("font-weight") || "600";
+      const anchor = tEl.getAttribute("text-anchor") || "start";
+      const fill = tEl.getAttribute("fill") || "#111111";
+      const opacity = parseFloat(tEl.getAttribute("fill-opacity") || "1");
+      const fontStyle = tEl.getAttribute("data-font-style") || "sans";
+      const text = tEl.textContent || "";
+      return {
+        text,
+        x: tx + x * scale,
+        y: ty + y * scale,
+        fsMm: fsMm * scale,
+        weight,
+        anchor,
+        fill,
+        opacity,
+        fontStyle
+      };
+    }
+
+    function blendHexWithWhite(hex, opacity) {
+      const clean = (hex || "#111111").replace("#", "");
+      const full = clean.length === 3
+        ? clean.split("").map((c) => c + c).join("")
+        : clean.padEnd(6, "0");
+      const r0 = parseInt(full.slice(0, 2), 16) || 0;
+      const g0 = parseInt(full.slice(2, 4), 16) || 0;
+      const b0 = parseInt(full.slice(4, 6), 16) || 0;
+      const a = Math.max(0, Math.min(1, opacity));
+      return [
+        Math.round(r0 * a + 255 * (1 - a)),
+        Math.round(g0 * a + 255 * (1 - a)),
+        Math.round(b0 * a + 255 * (1 - a))
+      ];
+    }
+
+    async function svgToJpgBlob(svgMarkup, wMm, hMm) {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+
+      const MAX_PIXELS = 16000000;
+      let pxW = Math.round((wMm / 25.4) * 300);
+      let pxH = Math.round((hMm / 25.4) * 300);
+      if (pxW * pxH > MAX_PIXELS) {
+        const ratio = Math.sqrt(MAX_PIXELS / (pxW * pxH));
+        pxW = Math.floor(pxW * ratio);
+        pxH = Math.floor(pxH * ratio);
+      }
+
+      // Extract non-ASCII text (Hangul/CJK/etc.) to paint natively on Canvas (bypasses iOS Safari SVG-in-img font sandbox)
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgMarkup, "image/svg+xml");
+      const svgEl = doc.documentElement;
+      const canvasTexts = [];
+      svgEl.querySelectorAll("text").forEach((tEl) => {
+        if (hasNonWinAnsi(tEl.textContent || "")) {
+          canvasTexts.push(extractTextDrawInfo(tEl));
+          tEl.remove();
+        }
+      });
+
+      svgEl.setAttribute("width", String(pxW));
+      svgEl.setAttribute("height", String(pxH));
+      const cleanSvg = new XMLSerializer().serializeToString(svgEl);
+
+      return new Promise((resolve, reject) => {
+        const svgBlob = new Blob([cleanSvg], { type: "image/svg+xml;charset=utf-8" });
         const url = URL.createObjectURL(svgBlob);
         const img = new Image();
 
@@ -1797,6 +1858,20 @@
             ctx.fillRect(0, 0, pxW, pxH);
             ctx.drawImage(img, 0, 0, pxW, pxH);
             URL.revokeObjectURL(url);
+
+            const scaleX = pxW / wMm;
+            const scaleY = pxH / hMm;
+            for (const item of canvasTexts) {
+              ctx.save();
+              ctx.fillStyle = item.fill;
+              ctx.globalAlpha = item.opacity;
+              const fontStack = item.fontStyle === "serif" ? FONT_STACKS.serif : FONT_STACKS.sans;
+              ctx.font = `${item.weight} ${(item.fsMm * scaleY).toFixed(2)}px ${fontStack}`;
+              ctx.textAlign = item.anchor === "middle" ? "center" : (item.anchor === "end" ? "right" : "left");
+              ctx.textBaseline = "alphabetic";
+              ctx.fillText(item.text, item.x * scaleX, item.y * scaleY);
+              ctx.restore();
+            }
 
             canvas.toBlob(
               (jpgBlob) => {
@@ -1820,10 +1895,6 @@
         };
         img.src = url;
       });
-    }
-
-    function hasNonWinAnsi(str) {
-      return /[^\x20-\x7E\xA0-\xFF]/.test(str);
     }
 
     function detectGoogleFontFamily(text, isSerif) {
@@ -1949,33 +2020,38 @@
       try {
         const parser = new DOMParser();
         const svgNodes = [];
-        const fontRequests = new Map(); // key "family|weight" -> Set of chars
+        const pageUnicodeTexts = [];
+        const fontRequests = new Map();
 
-        // Step 1: Parse all sheets & collect any non-WinAnsi text that needs subset TTF fonts
+        // Step 1: Parse sheets, pull out non-WinAnsi texts for native jsPDF live-text rendering
         for (let s = 1; s <= sheets; s++) {
           const parsed = parser.parseFromString(renderSvg(s), "image/svg+xml");
           const svgEl = document.importNode(parsed.documentElement, true);
           svgEl.setAttribute("font-family", "helvetica");
           host.appendChild(svgEl);
 
+          const unicodeItems = [];
           svgEl.querySelectorAll("text").forEach((tEl) => {
             const txt = tEl.textContent || "";
             const isSerif = tEl.getAttribute("data-font-style") === "serif";
             if (hasNonWinAnsi(txt)) {
-              const fw = parseInt(tEl.getAttribute("font-weight") || "700", 10);
+              const info = extractTextDrawInfo(tEl);
+              const fw = parseInt(info.weight || "700", 10);
               const weight = fw >= 700 ? "700" : (fw >= 500 ? "600" : "400");
               const gFamily = detectGoogleFontFamily(txt, isSerif);
               const reqKey = `${gFamily}|${weight}`;
               if (!fontRequests.has(reqKey)) fontRequests.set(reqKey, new Set());
               const charSet = fontRequests.get(reqKey);
               for (const ch of txt) charSet.add(ch);
-              tEl.dataset.pdfFontKey = reqKey;
+              unicodeItems.push({ ...info, reqKey });
+              tEl.remove();
             } else {
               tEl.setAttribute("font-family", isSerif ? "times" : "helvetica");
             }
           });
 
           svgNodes.push(svgEl);
+          pageUnicodeTexts.push(unicodeItems);
         }
 
         const { jsPDF } = window.jspdf;
@@ -1986,7 +2062,7 @@
           compress: true
         });
 
-        // Step 2: Fetch tiny subset .ttf from Cloudflare Worker /api/font only if needed
+        // Step 2: Fetch tiny TrueType subset .ttf from Cloudflare Worker /api/font only if needed
         const registeredFonts = new Map();
         if (fontRequests.size > 0) {
           $("statusBadge").textContent = "Loading subset font...";
@@ -1998,27 +2074,17 @@
               const pdfName = `pdffont${idx++}`;
               doc.addFileToVFS(`${pdfName}.ttf`, b64);
               doc.addFont(`${pdfName}.ttf`, pdfName, "normal");
-              doc.addFont(`${pdfName}.ttf`, pdfName, "bold");
               registeredFonts.set(reqKey, pdfName);
             } catch (fontErr) {
-              console.warn("Subset font fallback:", reqKey, fontErr);
+              console.warn("Subset font load failed:", reqKey, fontErr);
             }
           }
         }
 
-        // Step 3: Render each sheet directly as vector paths & live text into PDF
+        // Step 3: Render vector staves via svg2pdf, then overlay live Unicode text via native jsPDF
         for (let i = 0; i < svgNodes.length; i++) {
           if (i > 0) doc.addPage([wMm, hMm], orient);
           const svgEl = svgNodes[i];
-          svgEl.querySelectorAll("text[data-pdf-font-key]").forEach((tEl) => {
-            const mapped = registeredFonts.get(tEl.dataset.pdfFontKey);
-            if (mapped) {
-              tEl.setAttribute("font-family", mapped);
-            } else {
-              const isSerif = tEl.getAttribute("data-font-style") === "serif";
-              tEl.setAttribute("font-family", isSerif ? "times" : "helvetica");
-            }
-          });
 
           if (typeof doc.svg === "function") {
             await doc.svg(svgEl, { x: 0, y: 0, width: wMm, height: hMm });
@@ -2027,11 +2093,25 @@
           } else {
             throw new Error("svg2pdf plugin not loaded");
           }
+
+          for (const item of pageUnicodeTexts[i]) {
+            const mapped = registeredFonts.get(item.reqKey);
+            if (!mapped) continue;
+            const [r, g, b] = blendHexWithWhite(item.fill, item.opacity);
+            doc.setFont(mapped, "normal");
+            doc.setFontSize(item.fsMm * 2.83464567);
+            doc.setTextColor(r, g, b);
+            const align = item.anchor === "middle" ? "center" : (item.anchor === "end" ? "right" : "left");
+            doc.text(item.text, item.x, item.y, { align });
+          }
         }
 
         const pdfBlob = doc.output("blob");
         downloadBlob(pdfBlob, `${prefix}.pdf`);
-        $("statusBadge").textContent = `Vector PDF exported (${sheets}p)`;
+        $("statusBadge").textContent =
+          fontRequests.size > 0 && registeredFonts.size === 0
+            ? "PDF exported (font API unavailable)"
+            : `Vector PDF exported (${sheets}p)`;
       } catch (err) {
         console.error(err);
         alert("PDF export failed. Please try again.");
@@ -2065,7 +2145,6 @@
       updateAll();
     });
 
-    // 2-Up toggle switches only Orientation (Landscape <-> previous), keeping all fine-tuning untouched
     $("twoUp").addEventListener("change", () => {
       if ($("twoUp").checked) {
         state.prevOrientBeforeTwoUp = $("orientation").value;

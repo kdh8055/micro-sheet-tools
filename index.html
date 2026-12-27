@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="hgCeyUtpAJscBs4iMAGOwGsks7_qC5PuYllgiBPliyA" />
   <title>Blank Sheet Music &amp; TAB Generator</title>
-  <meta name="description" content="Free online blank sheet music & guitar TAB generator. Export exact-pt vector SVG, vector PDF, and 300dpi JPG for Piano Grand Staff, Guitar/Bass TAB, SATB Choir, Ensemble, and 2-Up half-fold booklets." />
+  <meta name="description" content="Free online blank sheet music & guitar TAB generator. Export engraving-grade vector SVG, vector PDF, and 300dpi JPG for Piano Grand Staff, Guitar/Bass TAB, SATB Choir, Ensemble, Notes Box, and 2-Up half-fold booklets." />
   <!-- Note: Music symbol geometry/credits reference; glyph paths derived from Bravura (OFL 1.1). -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -164,6 +164,11 @@
       font-family: inherit;
     }
 
+    select:disabled, input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     button {
       cursor: pointer;
       font-weight: 600;
@@ -236,9 +241,29 @@
       color: var(--text);
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
+    }
+
+    .check.dimmed {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .check input { width: auto; margin: 0; accent-color: var(--accent); }
+
+    .check-inline-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .check-sub {
+      font-size: 9.5px;
+      color: var(--muted);
+      gap: 3px;
+    }
 
     .title-group { display: flex; flex-direction: column; gap: 4px; }
 
@@ -342,6 +367,10 @@
       margin-bottom: 1px;
     }
 
+    .range-row.dimmed {
+      opacity: 0.45;
+    }
+
     input[type="range"] {
       width: 100%;
       padding: 0;
@@ -405,9 +434,7 @@
       border: 1px solid #38bdf8;
     }
 
-    .btn-jpg:hover:not(:disabled) {
-      background: #1e3a5f;
-    }
+    .btn-jpg:hover:not(:disabled) { background: #1e3a5f; }
 
     .btn-svg {
       background: #2b1d52;
@@ -415,9 +442,7 @@
       border: 1px solid #a855f7;
     }
 
-    .btn-svg:hover:not(:disabled) {
-      background: #3b2672;
-    }
+    .btn-svg:hover:not(:disabled) { background: #3b2672; }
 
     .btn-pdf {
       background: linear-gradient(135deg, #4f46e5, #7c3aed);
@@ -426,9 +451,7 @@
       box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
     }
 
-    .btn-pdf:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
+    .btn-pdf:hover:not(:disabled) { filter: brightness(1.08); }
 
     .foot-hint {
       font-size: 9.5px;
@@ -621,7 +644,7 @@
         <div class="head-top">
           <div>
             <h1>Blank Sheet Music &amp; TAB Generator</h1>
-            <p>Exact-pt Vector SVG/PDF · 300dpi JPG · 2-up half-fold</p>
+            <p>Engraving-grade SVG/PDF · 300dpi JPG · 2-up half-fold</p>
           </div>
           <button id="resetBtn" class="btn-reset" type="button">Reset</button>
         </div>
@@ -707,7 +730,7 @@
             <label class="field">Time Sig Scope
               <select id="timeSigScope">
                 <option value="first" selected>Page 1 only</option>
-                <option value="sheet">Every sheet</option>
+                <option value="sheet">Every page</option>
               </select>
             </label>
             <label class="field">Measure Nos.
@@ -807,11 +830,11 @@
           </div>
           <div class="check-row">
             <label class="check"><input id="twoUp" type="checkbox" /> 2-Up Half-Fold</label>
-            <label class="check"><input id="foldLine" type="checkbox" checked /> Center Fold Line</label>
+            <label id="foldLineLabel" class="check"><input id="foldLine" type="checkbox" checked /> Center Fold Line</label>
             <label class="check"><input id="pageNums" type="checkbox" checked /> Page Numbers</label>
             <label class="check"><input id="chordStrip" type="checkbox" /> Chord Strip</label>
           </div>
-          <div class="range-row"><span>Center Gutter (2-Up)</span><span id="gutterVal">4 mm</span></div>
+          <div id="gutterRow" class="range-row"><span>Center Gutter (2-Up)</span><span id="gutterVal">4 mm</span></div>
           <input id="gutter" type="range" min="0" max="24" value="4" />
         </div>
 
@@ -821,7 +844,10 @@
             <label class="check"><input id="lyricsLine" type="checkbox" /> Lyrics Guide</label>
             <label class="check"><input id="braces" type="checkbox" checked /> Braces/Brackets</label>
             <label class="check"><input id="connectLine" type="checkbox" checked /> Left Connect Line</label>
-            <label class="check"><input id="showTimeSig" type="checkbox" checked /> Show Time Sig</label>
+            <div class="check-inline-group">
+              <label class="check"><input id="notesBox" type="checkbox" /> Notes Box</label>
+              <label id="notesAllLabel" class="check check-sub"><input id="notesAllPages" type="checkbox" /> All p.</label>
+            </div>
           </div>
 
           <div class="grid-2" style="gap:7px; margin-bottom:4px;">
@@ -841,8 +867,8 @@
               <input id="marginLR" type="range" min="8" max="30" value="16" />
             </div>
             <div>
-              <div class="range-row"><span>Top</span><span id="topVal">20</span></div>
-              <input id="marginTop" type="range" min="8" max="30" value="20" />
+              <div class="range-row"><span>Top</span><span id="topVal">18</span></div>
+              <input id="marginTop" type="range" min="8" max="30" value="18" />
             </div>
             <div>
               <div class="range-row"><span>Bot</span><span id="botVal">16</span></div>
@@ -878,7 +904,7 @@
           Support via PayPal &rarr;
         </a>
         <a class="gumroad-cta" href="https://kdhorizon20.gumroad.com/l/zdxqqg" target="_blank" rel="noopener">
-          60+ Ready-to-Print SVG · AI · PDF Pack - $4.99 &rarr;
+          64 Ready-to-Print SVG · AI · PDF Pack - $4.99 &rarr;
         </a>
       </div>
     </aside>
@@ -886,7 +912,7 @@
     <main class="workspace">
       <div class="toolbar">
         <div class="meta-group">
-          <div id="metaLabel" class="meta">A4 · 210 × 297 mm</div>
+          <div id="metaLabel" class="meta">A4 · 210 × 297 mm · 10 staves/p</div>
           <span id="statusBadge" class="badge">Auto-saved</span>
         </div>
         <div class="zoom-controls">
@@ -904,7 +930,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "micro_sheet_tools_preset_v4";
+    const STORAGE_KEY = "micro_sheet_tools_preset_v5";
 
     const PAPER_MM = {
       A4: [210, 297],
@@ -930,11 +956,12 @@
       "firstTitleOn", "allPagesSameOn", "firstTitle", "firstSub",
       "otherTitleOn", "otherTitle", "otherSub",
       "paperSize", "orientation", "pages", "twoUp", "foldLine", "pageNums", "chordStrip", "gutter",
-      "lyricsLine", "braces", "connectLine", "showTimeSig",
+      "lyricsLine", "braces", "connectLine", "notesBox", "notesAllPages",
       "staffHeight", "staffGap", "marginLR", "marginTop", "marginBot",
       "lineWeight", "lineColor"
     ];
 
+    // Bravura (OFL 1.1) authentic SMuFL vector outlines (unitsPerEm = 1000 = 4 staff spaces)
     const BRAVURA_GLYPHS = {
       gClef: {
         unitsPerEm: 1000,
@@ -1037,6 +1064,19 @@
       $("dlPdfBtn").textContent = "PDF";
     }
 
+    function syncDependentControls() {
+      const twoUp = $("twoUp").checked;
+      $("orientation").disabled = twoUp;
+      $("foldLine").disabled = !twoUp;
+      $("gutter").disabled = !twoUp;
+      $("foldLineLabel").classList.toggle("dimmed", !twoUp);
+      $("gutterRow").classList.toggle("dimmed", !twoUp);
+
+      const notesOn = $("notesBox").checked;
+      $("notesAllPages").disabled = !notesOn;
+      $("notesAllLabel").classList.toggle("dimmed", !notesOn);
+    }
+
     function setExportBusy(busy, activeId, activeLabel) {
       ["dlJpgBtn", "dlSvgBtn", "dlPdfBtn"].forEach((id) => {
         $(id).disabled = busy;
@@ -1074,9 +1114,11 @@
           else el.value = data.fields[id];
         });
       }
+      if ($("twoUp").checked) $("orientation").value = "landscape";
       renderCategoryButtons();
       syncFontToggles();
       syncColorSwatches();
+      syncDependentControls();
       updateAll(false);
     }
 
@@ -1096,6 +1138,7 @@
 
     function getPageDimsMm() {
       const [w0, h0] = PAPER_MM[$("paperSize").value] || PAPER_MM.A4;
+      if ($("twoUp").checked) return [Math.max(w0, h0), Math.min(w0, h0)];
       return $("orientation").value === "landscape"
         ? [Math.max(w0, h0), Math.min(w0, h0)]
         : [Math.min(w0, h0), Math.max(w0, h0)];
@@ -1245,16 +1288,19 @@
       return { width: glyph.advanceEm * glyph.unitsPerEm * scale, scale, glyph };
     }
 
-    function renderClefSvg(clef, x, y, staffH, color) {
+    function renderClefSvg(clef, x, y, staffH, color, lineCount) {
       if (clef === "none") return "";
       if (clef === "tab") {
         const effH = getEffectiveSymbolH(staffH);
-        const fs = effH * 0.30;
+        const fs = lineCount === 4 ? Math.min(effH * 0.27, staffH * 0.26) : effH * 0.30;
         const cx = x + effH * 0.21;
+        const r1 = lineCount === 4 ? 0.30 : 0.28;
+        const r2 = lineCount === 4 ? 0.59 : 0.59;
+        const r3 = lineCount === 4 ? 0.88 : 0.90;
         return `<g fill="${color}" font-family="${escapeXml(FONT_STACKS.sans)}" font-weight="700" font-size="${fs.toFixed(2)}" text-anchor="middle">
-          <text x="${cx}" y="${(y + staffH * 0.28).toFixed(2)}">T</text>
-          <text x="${cx}" y="${(y + staffH * 0.59).toFixed(2)}">A</text>
-          <text x="${cx}" y="${(y + staffH * 0.90).toFixed(2)}">B</text>
+          <text x="${cx.toFixed(2)}" y="${(y + staffH * r1).toFixed(2)}">T</text>
+          <text x="${cx.toFixed(2)}" y="${(y + staffH * r2).toFixed(2)}">A</text>
+          <text x="${cx.toFixed(2)}" y="${(y + staffH * r3).toFixed(2)}">B</text>
         </g>`;
       }
       const { scale, glyph } = getClefRenderMetrics(clef, staffH);
@@ -1387,6 +1433,32 @@
       return { show: false, title: "", sub: "", titleFont: "serif", subFont: "sans" };
     }
 
+    // Distribute leftover vertical space using the 75:25 engraving standard (with intra-system cap)
+    function distributeVerticalSpace(leftover, sysCount, stavesInSys, baseIntraGap, baseInterGap) {
+      if (sysCount < 2 || leftover <= 0) {
+        return { intraGap: baseIntraGap, interGap: baseInterGap };
+      }
+      const interSlots = sysCount - 1;
+      const intraSlots = sysCount * Math.max(0, stavesInSys - 1);
+
+      let intraAdd = 0;
+      if (intraSlots > 0) {
+        intraAdd = Math.min((leftover * 0.25) / intraSlots, baseIntraGap * 0.35);
+      }
+      let intraGap = baseIntraGap + intraAdd;
+      let interGap = baseInterGap + Math.max(0, leftover - intraAdd * intraSlots) / interSlots;
+
+      // Guarantee intra-system spacing always remains visibly tighter than inter-system spacing
+      if (intraSlots > 0 && intraGap > interGap * 0.72) {
+        intraGap = Math.max(baseIntraGap, Math.min(baseIntraGap * 1.35, interGap * 0.72));
+        const usedIntra = Math.max(0, intraGap - baseIntraGap) * intraSlots;
+        interGap = baseInterGap + Math.max(0, leftover - usedIntra) / interSlots;
+      }
+
+      return { intraGap, interGap };
+    }
+
+    // Full engraving layout engine: header space recovery, 75:25 vertical justification, & organic Notes Box
     function getPageLayoutMetrics(pageNumber, heightMm, spec) {
       const header = getHeaderForPage(pageNumber);
       const staffH = parseFloat($("staffHeight").value);
@@ -1395,23 +1467,81 @@
       const chordOn = $("chordStrip").checked;
       const measureMode = $("measureNums").value;
       const lyricsOn = $("lyricsLine").checked;
+      const notesOn = $("notesBox").checked && ($("notesAllPages").checked || pageNumber === 1);
 
-      const extraTopAnnot = (chordOn ? 5.6 : 0) + (measureMode !== "none" ? 2.8 : 0);
-      const headerSlot = 18.0 + extraTopAnnot;
-      const top = baseTop + headerSlot;
-      const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 8 : 0);
+      const hasTitle = header.show && Boolean(header.title);
+      const hasSub = header.show && Boolean(header.sub);
+      let headerSlot = 0;
+      if (hasTitle && hasSub) headerSlot = 17.5;
+      else if (hasTitle) headerSlot = 11.5;
+      else if (hasSub) headerSlot = 9.0;
 
-      const intraGap = Math.max(gap * 0.52, staffH * 0.65);
+      const extraTopAnnot = (chordOn ? 6.2 : 0) + (measureMode !== "none" ? 2.8 : 0);
+      const top = baseTop + headerSlot + extraTopAnnot;
+      const bot = parseFloat($("marginBot").value) + ($("pageNums").checked ? 7.5 : 0);
+      const bottomLimit = heightMm - bot;
+
       const stavesInSys = spec.staves.length;
-      const sysHeight = stavesInSys * staffH + Math.max(0, stavesInSys - 1) * intraGap;
-      const effectiveGap = Math.max(gap, (chordOn ? 7.0 : 0) + (lyricsOn ? 5.0 : 0) + staffH * 0.55);
-      const step = sysHeight + effectiveGap;
-      const usableH = Math.max(20, heightMm - top - bot);
-      const sysCount = Math.max(1, Math.floor((usableH + effectiveGap) / step));
+      const baseIntraGap = Math.max(gap * 0.52, staffH * 0.65);
+      const baseSysHeight = stavesInSys * staffH + Math.max(0, stavesInSys - 1) * baseIntraGap;
+      const baseInterGap = Math.max(gap, (chordOn ? 7.2 : 0) + (lyricsOn ? 5.2 : 0) + staffH * 0.55);
 
-      return { header, staffH, gap, baseTop, top, bot, intraGap, sysHeight, step, sysCount };
+      const usableH = Math.max(20, bottomLimit - top);
+
+      let sysCount = 1;
+      let intraGap = baseIntraGap;
+      let interGap = baseInterGap;
+      let sysHeight = baseSysHeight;
+      let notesRect = null;
+
+      if (notesOn) {
+        const lyricsTail = lyricsOn ? 4.2 : 0;
+        const notesGap = Math.max(baseInterGap * 0.78, 5.5 + staffH * 0.45) + lyricsTail;
+        const minNotesH = Math.max(22, heightMm * 0.105);
+        const maxNotesH = Math.max(minNotesH + 10, usableH * 0.34);
+
+        const availForStaves = Math.max(baseSysHeight, usableH - minNotesH - notesGap);
+        sysCount = Math.max(1, Math.floor((availForStaves + baseInterGap) / (baseSysHeight + baseInterGap)));
+
+        const baseStavesH = sysCount * baseSysHeight + Math.max(0, sysCount - 1) * baseInterGap;
+        const rawNotesH = bottomLimit - (top + baseStavesH + notesGap);
+
+        if (rawNotesH > maxNotesH && sysCount >= 2) {
+          const surplusForStaves = rawNotesH - maxNotesH;
+          const dist = distributeVerticalSpace(surplusForStaves, sysCount, stavesInSys, baseIntraGap, baseInterGap);
+          intraGap = dist.intraGap;
+          interGap = dist.interGap;
+        }
+
+        sysHeight = stavesInSys * staffH + Math.max(0, stavesInSys - 1) * intraGap;
+        const finalStavesBottom = top + sysCount * sysHeight + Math.max(0, sysCount - 1) * interGap;
+        const notesY = finalStavesBottom + notesGap;
+        const notesH = bottomLimit - notesY;
+
+        if (notesH >= 12) {
+          notesRect = { y: notesY, h: notesH };
+        }
+      } else {
+        const staffBottomLimit = bottomLimit - (lyricsOn ? 4.2 : 0);
+        const staffUsableH = Math.max(20, staffBottomLimit - top);
+        sysCount = Math.max(1, Math.floor((staffUsableH + baseInterGap) / (baseSysHeight + baseInterGap)));
+        const baseStavesH = sysCount * baseSysHeight + Math.max(0, sysCount - 1) * baseInterGap;
+        const leftover = Math.max(0, staffUsableH - baseStavesH);
+
+        const dist = distributeVerticalSpace(leftover, sysCount, stavesInSys, baseIntraGap, baseInterGap);
+        intraGap = dist.intraGap;
+        interGap = dist.interGap;
+        sysHeight = stavesInSys * staffH + Math.max(0, stavesInSys - 1) * intraGap;
+      }
+
+      const step = sysHeight + interGap;
+      return {
+        header, hasTitle, hasSub, staffH, gap, baseTop, top, bot, bottomLimit,
+        intraGap, interGap, sysHeight, step, sysCount, notesRect
+      };
     }
 
+    // Align Key Signatures & Time Signatures to shared vertical columns across multi-stave systems
     function computeSystemHeaderLayout(spec, leftX, staffH, showClefAndKey, keyVal, timeSig, tight) {
       const keyCount = Math.min(7, Math.abs(parseInt(keyVal, 10) || 0));
       const effH = getEffectiveSymbolH(staffH);
@@ -1420,38 +1550,55 @@
       const isWideTs = timeSig && (timeSig.split("/")[0].length > 1 || timeSig.split("/")[1].length > 1);
       const tsW = timeSig ? effH * (isWideTs ? 0.54 : 0.36) : 0;
 
-      const perStaff = [];
-      let maxHeaderEnd = leftX + 1.4;
+      const baseStartX = leftX + 1.2 * tight;
+      let sharedKeyStart = baseStartX;
+      let hasAnyKey = false;
 
       spec.staves.forEach((st) => {
-        let cx = leftX + 1.2 * tight;
+        if (st.isTab) return;
+        let cx = baseStartX;
+        if (showClefAndKey && st.clef !== "none") {
+          cx += getClefRenderMetrics(st.clef, staffH).width + 1.15 * tight;
+        }
+        if (cx > sharedKeyStart) sharedKeyStart = cx;
+        if (showClefAndKey && keyCount > 0 && st.clef !== "perc" && st.clef !== "none") {
+          hasAnyKey = true;
+        }
+      });
+
+      const sharedTsStart = hasAnyKey
+        ? sharedKeyStart + keyCount * keyStep + 1.15 * tight
+        : sharedKeyStart;
+
+      let maxHeaderEnd = leftX + 1.4;
+      const perStaff = spec.staves.map((st) => {
         let clefX = null;
         let keyX = null;
         let tsX = null;
+        let endX = baseStartX;
 
         if (st.isTab) {
           if (showClefAndKey) {
-            clefX = cx;
-            cx += getClefRenderMetrics("tab", staffH).width + 1.4 * tight;
+            clefX = baseStartX;
+            endX = baseStartX + getClefRenderMetrics("tab", staffH).width + 1.4 * tight;
           }
         } else {
           if (showClefAndKey && st.clef !== "none") {
-            clefX = cx;
-            const cm = getClefRenderMetrics(st.clef, staffH);
-            cx += cm.width + 1.15 * tight;
+            clefX = baseStartX;
+            endX = sharedKeyStart;
           }
           if (showClefAndKey && keyCount > 0 && st.clef !== "perc" && st.clef !== "none") {
-            keyX = cx + symSp * 0.45;
-            cx += keyCount * keyStep + 1.15 * tight;
+            keyX = sharedKeyStart + symSp * 0.45;
+            endX = sharedTsStart;
           }
           if (timeSig) {
-            tsX = cx + tsW * 0.5;
-            cx += tsW + 1.45 * tight;
+            tsX = sharedTsStart + tsW * 0.5;
+            endX = sharedTsStart + tsW + 1.45 * tight;
           }
         }
 
-        if (cx > maxHeaderEnd) maxHeaderEnd = cx;
-        perStaff.push({ clefX, keyX, tsX });
+        if (endX > maxHeaderEnd) maxHeaderEnd = endX;
+        return { clefX, keyX, tsX };
       });
 
       return { perStaff, barsStartX: maxHeaderEnd };
@@ -1461,22 +1608,22 @@
       const userClef = $("clef").value;
       const spec = getSystemSpec(userClef);
       const m = getPageLayoutMetrics(pageNumber, heightMm, spec);
-      const { header, staffH, baseTop, top, intraGap, sysHeight, step, sysCount } = m;
+      const { header, hasTitle, hasSub, staffH, baseTop, top, intraGap, sysHeight, step, sysCount, notesRect } = m;
 
       const color = $("lineColor").value;
       const strokeW = parseFloat($("lineWeight").value);
+      const staffStroke = (strokeW * 0.7).toFixed(3);
       const leftX = xOffsetMm + parseFloat($("marginLR").value);
       const rightX = xOffsetMm + spanWidthMm - parseFloat($("marginLR").value);
 
       const parts = [];
-      if (header.show) {
-        if (header.title) {
-          const titleY = Math.max(5.5, baseTop - 2.5);
-          parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${titleY.toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" data-font-style="${header.titleFont}" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
-        }
-        if (header.sub) {
-          parts.push(`<text x="${rightX.toFixed(2)}" y="${(baseTop + 6.8).toFixed(2)}" text-anchor="end" font-size="2.95" font-weight="600" data-font-style="${header.subFont}" font-family="${escapeXml(FONT_STACKS[header.subFont])}" fill="${color}" fill-opacity="0.88">${escapeXml(header.sub)}</text>`);
-        }
+      if (hasTitle) {
+        const titleY = baseTop + 4.4;
+        parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${titleY.toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" data-font-style="${header.titleFont}" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
+      }
+      if (hasSub) {
+        const subY = hasTitle ? baseTop + 10.6 : baseTop + 3.8;
+        parts.push(`<text x="${rightX.toFixed(2)}" y="${subY.toFixed(2)}" text-anchor="end" font-size="2.95" font-weight="600" data-font-style="${header.subFont}" font-family="${escapeXml(FONT_STACKS[header.subFont])}" fill="${color}" fill-opacity="0.88">${escapeXml(header.sub)}</text>`);
       }
 
       const bars = parseInt($("barsPerSys").value, 10);
@@ -1484,8 +1631,8 @@
       const measureMode = $("measureNums").value;
       const keyVal = $("keySig").value;
       const timeSigScope = $("timeSigScope").value;
-      const showTsHere = $("showTimeSig").checked && (timeSigScope === "sheet" || pageNumber === 1);
-      const timeSig = showTsHere ? $("timeSig").value : "";
+      const rawTimeSig = $("timeSig").value;
+      const timeSig = rawTimeSig && (timeSigScope === "sheet" || pageNumber === 1) ? rawTimeSig : "";
       const tight = bars >= 12 ? 0.85 : 1.0;
       const effH = getEffectiveSymbolH(staffH);
       const tsFontSize = effH * 0.41;
@@ -1510,12 +1657,12 @@
           const dy = staffH / (st.lines - 1);
           for (let l = 0; l < st.lines; l++) {
             const ly = sy + l * dy;
-            parts.push(`<line x1="${leftX.toFixed(2)}" y1="${ly.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${ly.toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
+            parts.push(`<line x1="${leftX.toFixed(2)}" y1="${ly.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${ly.toFixed(2)}" stroke="${color}" stroke-width="${staffStroke}"/>`);
           }
 
           const sPos = hdr.perStaff[stIdx];
           if (sPos.clefX !== null) {
-            parts.push(renderClefSvg(st.clef, sPos.clefX, sy, staffH, color));
+            parts.push(renderClefSvg(st.clef, sPos.clefX, sy, staffH, color, st.lines));
           }
           if (!st.isTab && sPos.keyX !== null) {
             parts.push(renderKeySigSvg(keyVal, st.clef, sPos.keyX, sy, staffH, color, tight));
@@ -1531,27 +1678,30 @@
           if (bars > 0) {
             for (let b = 1; b <= bars; b++) {
               const bx = barsStartX + (barsW * b) / bars;
-              parts.push(`<line x1="${bx.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
+              parts.push(`<line x1="${bx.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${staffStroke}" stroke-linecap="square"/>`);
             }
           } else {
-            parts.push(`<line x1="${rightX.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
+            parts.push(`<line x1="${rightX.toFixed(2)}" y1="${sy.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${(sy + staffH).toFixed(2)}" stroke="${color}" stroke-width="${staffStroke}" stroke-linecap="square"/>`);
           }
         });
 
-        if (bars > 0) {
-          spec.groups.forEach((grp) => {
-            if (!grp.connectBars) return;
-            const gy1 = y0 + grp.from * (staffH + intraGap);
-            const gy2 = y0 + grp.to * (staffH + intraGap) + staffH;
+        // Connect internal barlines & closing right barline across braced grand-staff groups
+        spec.groups.forEach((grp) => {
+          if (!grp.connectBars) return;
+          const gy1 = y0 + grp.from * (staffH + intraGap);
+          const gy2 = y0 + grp.to * (staffH + intraGap) + staffH;
+          if (bars > 0) {
             for (let b = 1; b <= bars; b++) {
               const bx = barsStartX + (barsW * b) / bars;
-              parts.push(`<line x1="${bx.toFixed(2)}" y1="${gy1.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${gy2.toFixed(2)}" stroke="${color}" stroke-width="${(strokeW * 0.7).toFixed(3)}"/>`);
+              parts.push(`<line x1="${bx.toFixed(2)}" y1="${gy1.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${gy2.toFixed(2)}" stroke="${color}" stroke-width="${staffStroke}" stroke-linecap="square"/>`);
             }
-          });
-        }
+          } else {
+            parts.push(`<line x1="${rightX.toFixed(2)}" y1="${gy1.toFixed(2)}" x2="${rightX.toFixed(2)}" y2="${gy2.toFixed(2)}" stroke="${color}" stroke-width="${staffStroke}" stroke-linecap="square"/>`);
+          }
+        });
 
         if ($("connectLine").checked) {
-          parts.push(`<line x1="${leftX.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${leftX.toFixed(2)}" y2="${(y0 + sysHeight).toFixed(2)}" stroke="${color}" stroke-width="${strokeW.toFixed(3)}"/>`);
+          parts.push(`<line x1="${leftX.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${leftX.toFixed(2)}" y2="${(y0 + sysHeight).toFixed(2)}" stroke="${color}" stroke-width="${strokeW.toFixed(3)}" stroke-linecap="square"/>`);
         }
 
         if (bars > 0 && measureMode !== "none") {
@@ -1586,6 +1736,11 @@
         }
       }
 
+      // Ultra-thin borderless-label Notes Box (0.3 pt stroke = 0.21mm, flush to bottom staff boundary)
+      if (notesRect) {
+        parts.push(`<rect x="${leftX.toFixed(2)}" y="${notesRect.y.toFixed(2)}" width="${(rightX - leftX).toFixed(2)}" height="${notesRect.h.toFixed(2)}" rx="1.2" ry="1.2" fill="none" stroke="${color}" stroke-opacity="0.52" stroke-width="0.210"/>`);
+      }
+
       if ($("pageNums").checked) {
         const isLeft2Up = twoUpSide === "left";
         const px = isLeft2Up ? leftX : rightX;
@@ -1593,7 +1748,7 @@
         parts.push(`<text x="${px.toFixed(2)}" y="${(heightMm - 6.0).toFixed(2)}" text-anchor="${anchor}" font-size="3.1" font-weight="600" data-font-style="sans" fill="${color}" fill-opacity="0.78">${pageNumber}</text>`);
       }
 
-      return { svg: parts.join(""), nextBarNumber: barCounter };
+      return { svg: parts.join(""), nextBarNumber: barCounter, sysCount, stavesInSys: spec.staves.length };
     }
 
     function getStartBarForPage(targetPage, heightMm) {
@@ -1689,6 +1844,7 @@
     }
 
     function updateAll(save = true) {
+      syncDependentControls();
       const [wMm, hMm] = getPageDimsMm();
       updatePrintPageStyle(wMm, hMm);
 
@@ -1705,8 +1861,15 @@
 
       const twoUp = $("twoUp").checked;
       const totalPages = twoUp ? sheets * 2 : sheets;
+      const spec = getSystemSpec($("clef").value);
+      const refHeight = twoUp ? getBasePortraitMm()[1] : hMm;
+      const p1Metrics = getPageLayoutMetrics(1, refHeight, spec);
+      const countLabel = spec.staves.length === 1
+        ? `${p1Metrics.sysCount} ${p1Metrics.sysCount === 1 ? "staff" : "staves"}/p`
+        : `${p1Metrics.sysCount} sys/p`;
+
       $("pageLabel").textContent = `${sheets} ${sheets === 1 ? "sheet" : "sheets"} · ${totalPages} ${totalPages === 1 ? "page" : "pages"}`;
-      $("metaLabel").textContent = `${$("paperSize").value} · ${wMm} × ${hMm} mm · ${twoUp ? "2-Up Half-Fold" : "Single"}`;
+      $("metaLabel").textContent = `${$("paperSize").value} · ${wMm} × ${hMm} mm · ${countLabel}${twoUp ? " · 2-Up" : ""}`;
 
       const scrollEl = $("canvasScroll");
       scrollEl.classList.toggle("fit-mode", state.zoomMode === "fit");
@@ -1827,7 +1990,6 @@
         pxH = Math.floor(pxH * ratio);
       }
 
-      // Extract non-ASCII text (Hangul/CJK/etc.) to paint natively on Canvas (bypasses iOS Safari SVG-in-img font sandbox)
       const parser = new DOMParser();
       const doc = parser.parseFromString(svgMarkup, "image/svg+xml");
       const svgEl = doc.documentElement;
@@ -2093,7 +2255,6 @@
         const pageUnicodeTexts = [];
         const fontRequests = new Map();
 
-        // Step 1: Parse sheets, pull out non-WinAnsi texts for native jsPDF live-text rendering
         for (let s = 1; s <= sheets; s++) {
           const parsed = parser.parseFromString(renderSvg(s), "image/svg+xml");
           const svgEl = document.importNode(parsed.documentElement, true);
@@ -2132,7 +2293,6 @@
           compress: true
         });
 
-        // Step 2: Fetch tiny TrueType subset .ttf from Cloudflare Worker /api/font only if needed
         const registeredFonts = new Map();
         if (fontRequests.size > 0) {
           $("statusBadge").textContent = "Loading subset font...";
@@ -2151,7 +2311,6 @@
           }
         }
 
-        // Step 3: Render vector staves via svg2pdf, then overlay live Unicode text via native jsPDF
         for (let i = 0; i < svgNodes.length; i++) {
           if (i > 0) doc.addPage([wMm, hMm], orient);
           const svgEl = svgNodes[i];
@@ -2296,6 +2455,7 @@
     new ResizeObserver(() => updateAll(false)).observe($("canvasScroll"));
     renderCategoryButtons();
     syncFontToggles();
+    syncDependentControls();
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) applySettings(JSON.parse(saved));

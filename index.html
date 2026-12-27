@@ -797,7 +797,7 @@
                       <button type="button" data-font="sans" class="active">Sans</button>
                     </div>
                   </div>
-                  <input id="otherSub" type="text" value="" placeholder="Subtitle / tempo" />
+                  <input id="otherSub" type="text" value="Andante espressivo" placeholder="Subtitle / tempo" />
                 </div>
               </div>
             </div>
@@ -1471,10 +1471,7 @@
 
       const hasTitle = header.show && Boolean(header.title);
       const hasSub = header.show && Boolean(header.sub);
-      let headerSlot = 0;
-      if (hasTitle && hasSub) headerSlot = 17.5;
-      else if (hasTitle) headerSlot = 11.5;
-      else if (hasSub) headerSlot = 9.0;
+      const headerSlot = (hasTitle || hasSub) ? 17.5 : 0;
 
       const extraTopAnnot = (chordOn ? 6.2 : 0) + (measureMode !== "none" ? 2.8 : 0);
       const top = baseTop + headerSlot + extraTopAnnot;
@@ -1622,7 +1619,7 @@
         parts.push(`<text x="${(xOffsetMm + spanWidthMm / 2).toFixed(2)}" y="${titleY.toFixed(2)}" text-anchor="middle" font-size="4.8" font-weight="700" data-font-style="${header.titleFont}" font-family="${escapeXml(FONT_STACKS[header.titleFont])}" fill="${color}">${escapeXml(header.title)}</text>`);
       }
       if (hasSub) {
-        const subY = hasTitle ? baseTop + 10.6 : baseTop + 3.8;
+        const subY = baseTop + 10.6;
         parts.push(`<text x="${rightX.toFixed(2)}" y="${subY.toFixed(2)}" text-anchor="end" font-size="2.95" font-weight="600" data-font-style="${header.subFont}" font-family="${escapeXml(FONT_STACKS[header.subFont])}" fill="${color}" fill-opacity="0.88">${escapeXml(header.sub)}</text>`);
       }
 

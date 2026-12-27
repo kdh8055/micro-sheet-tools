@@ -2298,7 +2298,8 @@
             const [gFamily, weight] = reqKey.split("|");
             try {
               const b64 = await fetchSubsetFontBase64(gFamily, weight, Array.from(charSet).join(""));
-              const pdfName = `pdffont${idx++}`;
+              const weightName = weight === "700" ? "Bold" : (weight === "600" ? "SemiBold" : "Regular");
+              const pdfName = `${gFamily.replace(/\s+/g, "")}-${weightName}`;
               doc.addFileToVFS(`${pdfName}.ttf`, b64);
               doc.addFont(`${pdfName}.ttf`, pdfName, "normal");
               registeredFonts.set(reqKey, pdfName);
